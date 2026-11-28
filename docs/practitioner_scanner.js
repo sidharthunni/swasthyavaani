@@ -93,6 +93,8 @@ const PractitionerGate = {
     const sampleIdSelect = document.getElementById("sampleIdSelect");
     const scanIdCardBtn = document.getElementById("scanIdCardBtn");
     const idCardPreview = document.getElementById("idCardPreview");
+    const heroTerminalCta = document.getElementById("heroTerminalCta");
+    const launchCockpitBtn = document.getElementById("launchCockpitBtn");
 
     const openModal = () => { if (verifyModal) verifyModal.style.display = "flex"; };
     const closeModal = () => { if (verifyModal) verifyModal.style.display = "none"; };
@@ -101,10 +103,23 @@ const PractitionerGate = {
     if (unlockTerminalBtn) unlockTerminalBtn.addEventListener("click", openModal);
     if (closeVerifyBtn) closeVerifyBtn.addEventListener("click", closeModal);
 
+    // Gated entry from landing page buttons
+    const handleTerminalLaunch = (e) => {
+      if (!this.isVerified()) {
+        e.preventDefault();
+        openModal();
+      }
+    };
+    if (heroTerminalCta) heroTerminalCta.addEventListener("click", handleTerminalLaunch);
+    if (launchCockpitBtn) launchCockpitBtn.addEventListener("click", handleTerminalLaunch);
+
     if (lockTerminalBtn) {
       lockTerminalBtn.addEventListener("click", () => {
         this.clearSession();
-        alert("Clinical session locked. The terminal has reverted to Public Showcase mode.");
+        alert("Clinical session locked. Returning to Public Showcase mode.");
+        if (window.location.pathname.includes("terminal.html")) {
+          window.location.href = "index.html";
+        }
       });
     }
 
@@ -130,16 +145,12 @@ const PractitionerGate = {
           setTimeout(() => {
             closeModal();
             scanIdCardBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg> <span>Scan &amp; Verify Working Card</span>`;
-            alert(`Medical Practitioner Verified
-
-Name: ${cred.name}
-Designation: ${cred.designation}
-Registry ID: ${cred.reg_id}
-District: ${cred.district}
-
-Clinical Operating System Unlocked.`);
-          }, 500);
-        }, 800);
+            alert(`Medical Practitioner Verified\n\nName: ${cred.name}\nDesignation: ${cred.designation}\nRegistry ID: ${cred.reg_id}\nDistrict: ${cred.district}\n\nTransitioning to Clinical Operating Terminal.`);
+            if (!window.location.pathname.includes("terminal.html")) {
+              window.location.href = "terminal.html";
+            }
+          }, 400);
+        }, 700);
       });
     }
 
@@ -147,10 +158,10 @@ Clinical Operating System Unlocked.`);
       const cred = this.SAMPLE_CREDENTIALS.asha_varanasi;
       this.setSession(cred);
       closeModal();
-      alert(`Institutional Evaluator Pass Activated
-
-Logged in as: ${cred.name} (${cred.reg_id})
-Full clinical terminal, voice dictation, biomarker HUD, and emergency 108 referral unlocked.`);
+      alert(`Institutional Evaluator Pass Activated\n\nLogged in as: ${cred.name} (${cred.reg_id})\nRedirecting to Clinical Terminal.`);
+      if (!window.location.pathname.includes("terminal.html")) {
+        window.location.href = "terminal.html";
+      }
     };
 
     if (evaluatorBypassBtn) evaluatorBypassBtn.addEventListener("click", triggerEvaluatorPass);

@@ -1,10 +1,11 @@
 /**
  * SwasthyaVaani - Luxury Editorial Clinical Terminal & 60fps Spectral Motion Engine
- * Strictly Zero Emojis. Full Multimodal Pipeline.
+ * Multi-page architecture: Handles both index.html and dedicated terminal.html seamlessly.
+ * Strictly Zero Emojis.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // DOM Elements
+  // DOM Elements (Terminal specific)
   const scenarioSelector = document.getElementById("scenarioSelector");
   const micBtn = document.getElementById("micBtn");
   const micStatus = document.getElementById("micStatus");
@@ -45,6 +46,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Fullscreen / Maximise
   const toggleFullscreenBtn = document.getElementById("toggleFullscreenBtn");
+
+  // Hardware Tab Switcher (index.html)
+  const hwTabs = document.querySelectorAll(".hw-tab-pill");
+  if (hwTabs.length > 0) {
+    hwTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        hwTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const placeholderNotice = document.getElementById("hwPlaceholderNotice");
+        if (placeholderNotice) {
+          const modelName = tab.getAttribute("data-model");
+          const titles = {
+            tablet: "Diagnostic Master Tablet (3D Motion Model Standby)",
+            probe: "Spectral Conjunctival Probe (3D Motion Model Standby)",
+            caliper: "Digital MUAC Arm Caliper (3D Motion Model Standby)"
+          };
+          const h3 = placeholderNotice.querySelector("h3");
+          if (h3 && titles[modelName]) h3.textContent = titles[modelName];
+        }
+      });
+    });
+  }
 
   // Synthetic Test Target SVGs (Strictly Zero Emojis)
   const sampleImages = {
@@ -186,36 +209,48 @@ document.addEventListener("DOMContentLoaded", () => {
     activeCase = scenarios[caseKey];
     if (!activeCase) return;
 
-    transcriptBox.innerHTML = `<span style="color: #71717A; text-decoration: line-through;">Um,</span> "${activeCase.cleaned}"`;
-    entityPills.innerHTML = activeCase.entities.map(e => {
-      let cls = "entity-pill";
-      if (e.alert) cls += " entity-pill-alert";
-      else if (e.warning) cls += " entity-pill-warning";
-      return `<span class="${cls}">${e.label}</span>`;
-    }).join("");
-    directiveText.textContent = activeCase.directive;
+    if (transcriptBox) {
+      transcriptBox.innerHTML = `<span style="color: #71717A; text-decoration: line-through;">Um,</span> "${activeCase.cleaned}"`;
+    }
+    if (entityPills) {
+      entityPills.innerHTML = activeCase.entities.map(e => {
+        let cls = "entity-pill";
+        if (e.alert) cls += " entity-pill-alert";
+        else if (e.warning) cls += " entity-pill-warning";
+        return `<span class="${cls}">${e.label}</span>`;
+      }).join("");
+    }
+    if (directiveText) directiveText.textContent = activeCase.directive;
 
-    hudTargetImg.src = sampleImages[activeCase.scan_type];
-    hudTelemetry.textContent = activeCase.telemetry;
+    if (hudTargetImg) hudTargetImg.src = sampleImages[activeCase.scan_type];
+    if (hudTelemetry) hudTelemetry.textContent = activeCase.telemetry;
 
-    triageBadge.textContent = activeCase.triage_severity.replace("_", " ");
-    triageBadge.className = `status-badge ${activeCase.triage_severity === 'RED_URGENT' ? 'badge-urgent' : 'badge-live'}`;
-    triageTitle.textContent = activeCase.triage_title;
-    riskScore.textContent = `RISK: ${activeCase.risk_score}`;
+    if (triageBadge) {
+      triageBadge.textContent = activeCase.triage_severity.replace("_", " ");
+      triageBadge.className = `status-badge ${activeCase.triage_severity === 'RED_URGENT' ? 'badge-urgent' : 'badge-live'}`;
+    }
+    if (triageTitle) triageTitle.textContent = activeCase.triage_title;
+    if (riskScore) riskScore.textContent = `RISK: ${activeCase.risk_score}`;
 
-    if (activeCase.triage_severity === 'RED_URGENT') {
-      triageAlertCard.className = "triage-urgent-banner urgent-red";
-    } else {
-      triageAlertCard.className = "triage-urgent-banner priority-yellow";
+    if (triageAlertCard) {
+      if (activeCase.triage_severity === 'RED_URGENT') {
+        triageAlertCard.className = "triage-urgent-banner urgent-red";
+      } else {
+        triageAlertCard.className = "triage-urgent-banner priority-yellow";
+      }
     }
 
-    triageActionsList.innerHTML = activeCase.actions.map(a => `<li>${a}</li>`).join("");
+    if (triageActionsList) {
+      triageActionsList.innerHTML = activeCase.actions.map(a => `<li>${a}</li>`).join("");
+    }
   }
 
   // Switch Case
-  scenarioSelector.addEventListener("change", (e) => {
-    loadCase(e.target.value);
-  });
+  if (scenarioSelector) {
+    scenarioSelector.addEventListener("change", (e) => {
+      loadCase(e.target.value);
+    });
+  }
 
   function checkPractitionerAccess() {
     if (window.PractitionerGate && !window.PractitionerGate.isVerified()) {
@@ -227,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 60FPS ACOUSTIC SPECTRAL MOTION CANVAS
+  // 60FPS ACOUSTIC SPECTRAL MOTION CANVAS (terminal.html)
   // =========================================================================
   const canvas = document.getElementById("spectralMotionCanvas");
   let ctx = null;
@@ -306,161 +341,178 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Microphone Dictation Toggle
-  micBtn.addEventListener("click", () => {
-    if (!checkPractitionerAccess()) return;
-    isRecording = !isRecording;
-    if (isRecording) {
-      micBtn.style.background = "#EF4444";
-      micBtn.style.color = "#FFFFFF";
-      micBtn.style.borderColor = "#EF4444";
-      micStatus.textContent = "Wispr Flow Listening...";
-      micStatus.className = "status-badge badge-urgent";
-
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.lang = "hi-IN";
-        recognition.interimResults = true;
-        recognition.onresult = (ev) => {
-          const text = Array.from(ev.results).map(r => r[0].transcript).join("");
-          transcriptBox.innerHTML = `<span style="color:#FFFFFF; font-weight:600;">Live Intake:</span> "${text}"`;
-        };
-        try { recognition.start(); micBtn._rec = recognition; } catch(e){}
-      }
-    } else {
-      micBtn.style.background = "#FFFFFF";
-      micBtn.style.color = "#000000";
-      micBtn.style.borderColor = "#FFFFFF";
-      micStatus.textContent = "Intake recorded & parsed.";
-      micStatus.className = "status-badge badge-live";
-      if (micBtn._rec) { try { micBtn._rec.stop(); } catch(e){} }
-    }
-  });
-
-  // TTS Voice directive
-  playDirectiveBtn.addEventListener("click", () => {
-    if (!checkPractitionerAccess()) return;
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(directiveText.textContent);
-      utt.lang = "hi-IN";
-      utt.rate = 0.95;
-      window.speechSynthesis.speak(utt);
-    } else {
-      alert(directiveText.textContent);
-    }
-  });
-
-  // Optical scan
-  scanBiomarkerBtn.addEventListener("click", () => {
-    if (!checkPractitionerAccess()) return;
-    scanBiomarkerBtn.textContent = "Processing pixel histogram...";
-    setTimeout(() => {
-      scanBiomarkerBtn.textContent = "Scan & Analyze Biomarker";
-      alert(`Optical CV Analysis Complete:\n\nTelemetry: ${hudTelemetry.textContent}`);
-    }, 600);
-  });
-
-  // Emergency dispatch (Strictly zero emojis)
-  dispatchAmbulanceBtn.addEventListener("click", () => {
-    if (!checkPractitionerAccess()) return;
-    alert(
-      `[EMERGENCY 108 DISPATCH CONFIRMED]\n\n` +
-      `Patient: ${activeCase.patient}\n` +
-      `Location: ${activeCase.panchayat}\n` +
-      `Primary Finding: ${activeCase.triage_title}\n` +
-      `Immediate Destination: District Hospital Nutrition Rehabilitation Centre (NRC).\n` +
-      `Status: Ambulance en route with pediatric paramedic crew.`
-    );
-  });
-
-  // ABDM FHIR JSON modal
-  viewFhirModalBtn.addEventListener("click", () => {
-    const fhirDoc = {
-      resourceType: "Bundle",
-      id: "bundle-" + Math.random().toString(36).substr(2, 9),
-      meta: {
-        versionId: "1",
-        lastUpdated: new Date().toISOString(),
-        profile: ["https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"]
-      },
-      type: "document",
-      entry: [
-        {
-          fullUrl: "urn:uuid:patient-1",
-          resource: {
-            resourceType: "Patient",
-            name: [{ text: activeCase.patient }],
-            address: [{ district: "Rural District", line: [activeCase.panchayat] }]
-          }
-        },
-        {
-          fullUrl: "urn:uuid:practitioner-asha",
-          resource: {
-            resourceType: "Practitioner",
-            identifier: [{ system: "https://nhsrcindia.gov.in/asha", value: activeCase.worker }],
-            name: [{ text: "Smt. Sunita Devi (ASHA)" }]
-          }
-        },
-        {
-          fullUrl: "urn:uuid:composition-triage",
-          resource: {
-            resourceType: "Composition",
-            status: "final",
-            title: activeCase.triage_title,
-            section: [
-              { title: "Voice Intake", text: { status: "generated", div: `<div>Spoken: ${activeCase.cleaned}</div>` } },
-              { title: "Biomarker Telemetry", text: { status: "generated", div: `<div>${activeCase.telemetry}</div>` } },
-              { title: "Clinical Actions", text: { status: "generated", div: `<div>${activeCase.actions.join("; ")}</div>` } }
-            ]
-          }
+  if (micBtn) {
+    micBtn.addEventListener("click", () => {
+      if (!checkPractitionerAccess()) return;
+      isRecording = !isRecording;
+      if (isRecording) {
+        micBtn.style.background = "#EF4444";
+        micBtn.style.color = "#FFFFFF";
+        micBtn.style.borderColor = "#EF4444";
+        if (micStatus) {
+          micStatus.textContent = "Wispr Flow Listening...";
+          micStatus.className = "status-badge badge-urgent";
         }
-      ]
-    };
 
-    fhirJson.textContent = JSON.stringify(fhirDoc, null, 2);
-    fhirModal.style.display = "flex";
-  });
-
-  closeModalBtn.addEventListener("click", () => { fhirModal.style.display = "none"; });
-  copyFhirBtn.addEventListener("click", () => {
-    navigator.clipboard.writeText(fhirJson.textContent);
-    copyFhirBtn.textContent = "Copied!";
-    setTimeout(() => { copyFhirBtn.textContent = "Copy JSON"; }, 2000);
-  });
-
-  // Panchayat Hub ROI Calculator
-  function updateCalculator() {
-    const count = parseInt(panchayatSlider.value, 10);
-    panchayatVal.textContent = count.toLocaleString("en-IN");
-    
-    // 1 Panchayat = ~5 ASHA workers
-    // Smartphone capex per ASHA: INR 12,000 * 5 = INR 60,000
-    // SwasthyaVaani hub kit per Panchayat: INR 15,000
-    // Net capex savings = INR 45,000 per GP
-    const savingsInrCr = ((count * 45000) / 10000000).toFixed(2);
-    capexSaved.textContent = `₹${savingsInrCr} Cr`;
-
-    // Projected lives saved: ~4 critical cases timely referred per GP per year
-    const lives = Math.round(count * 4.2);
-    livesProtected.textContent = lives.toLocaleString("en-IN");
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+          const recognition = new SpeechRecognition();
+          recognition.lang = "hi-IN";
+          recognition.interimResults = true;
+          recognition.onresult = (ev) => {
+            const text = Array.from(ev.results).map(r => r[0].transcript).join("");
+            if (transcriptBox) {
+              transcriptBox.innerHTML = `<span style="color:#FFFFFF; font-weight:600;">Live Intake:</span> "${text}"`;
+            }
+          };
+          try { recognition.start(); micBtn._rec = recognition; } catch(e){}
+        }
+      } else {
+        micBtn.style.background = "#FFFFFF";
+        micBtn.style.color = "#000000";
+        micBtn.style.borderColor = "#FFFFFF";
+        if (micStatus) {
+          micStatus.textContent = "Intake recorded & parsed.";
+          micStatus.className = "status-badge badge-live";
+        }
+        if (micBtn._rec) { try { micBtn._rec.stop(); } catch(e){} }
+      }
+    });
   }
 
-  panchayatSlider.addEventListener("input", updateCalculator);
-  updateCalculator();
+  // TTS Voice directive
+  if (playDirectiveBtn) {
+    playDirectiveBtn.addEventListener("click", () => {
+      if (!checkPractitionerAccess()) return;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(directiveText.textContent);
+        utt.lang = "hi-IN";
+        utt.rate = 0.95;
+        window.speechSynthesis.speak(utt);
+      } else {
+        alert(directiveText.textContent);
+      }
+    });
+  }
 
-  // Pilot Modal
-  [openPilotBtn, openHeroPilotBtn].forEach(btn => {
-    if (btn) btn.addEventListener("click", () => { pilotModal.style.display = "flex"; });
-  });
+  // Optical scan
+  if (scanBiomarkerBtn) {
+    scanBiomarkerBtn.addEventListener("click", () => {
+      if (!checkPractitionerAccess()) return;
+      scanBiomarkerBtn.textContent = "Processing pixel histogram...";
+      setTimeout(() => {
+        scanBiomarkerBtn.textContent = "Scan & Analyze Biomarker";
+        alert(`Optical CV Analysis Complete:\n\nTelemetry: ${hudTelemetry.textContent}`);
+      }, 600);
+    });
+  }
 
-  closePilotModalBtn.addEventListener("click", () => { pilotModal.style.display = "none"; });
+  // Emergency dispatch (Strictly zero emojis)
+  if (dispatchAmbulanceBtn) {
+    dispatchAmbulanceBtn.addEventListener("click", () => {
+      if (!checkPractitionerAccess()) return;
+      alert(
+        `[EMERGENCY 108 DISPATCH CONFIRMED]\n\n` +
+        `Patient: ${activeCase.patient}\n` +
+        `Location: ${activeCase.panchayat}\n` +
+        `Primary Finding: ${activeCase.triage_title}\n` +
+        `Immediate Destination: District Hospital Nutrition Rehabilitation Centre (NRC).\n` +
+        `Status: Ambulance en route with pediatric paramedic crew.`
+      );
+    });
+  }
 
-  pilotForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    alert("Thank you! Your Gram Panchayat Pilot Request has been received. Our health-tech deployment team will contact you within 24 hours.");
-    pilotModal.style.display = "none";
-  });
+  // ABDM FHIR JSON modal
+  if (viewFhirModalBtn && fhirModal && fhirJson) {
+    viewFhirModalBtn.addEventListener("click", () => {
+      const fhirDoc = {
+        resourceType: "Bundle",
+        id: "bundle-" + Math.random().toString(36).substr(2, 9),
+        meta: {
+          versionId: "1",
+          lastUpdated: new Date().toISOString(),
+          profile: ["https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"]
+        },
+        type: "document",
+        entry: [
+          {
+            fullUrl: "urn:uuid:patient-1",
+            resource: {
+              resourceType: "Patient",
+              name: [{ text: activeCase.patient }],
+              address: [{ district: "Rural District", line: [activeCase.panchayat] }]
+            }
+          },
+          {
+            fullUrl: "urn:uuid:practitioner-asha",
+            resource: {
+              resourceType: "Practitioner",
+              identifier: [{ system: "https://nhsrcindia.gov.in/asha", value: activeCase.worker }],
+              name: [{ text: "Smt. Sunita Devi (ASHA)" }]
+            }
+          },
+          {
+            fullUrl: "urn:uuid:composition-triage",
+            resource: {
+              resourceType: "Composition",
+              status: "final",
+              title: activeCase.triage_title,
+              section: [
+                { title: "Voice Intake", text: { status: "generated", div: `<div>Spoken: ${activeCase.cleaned}</div>` } },
+                { title: "Biomarker Telemetry", text: { status: "generated", div: `<div>${activeCase.telemetry}</div>` } },
+                { title: "Clinical Actions", text: { status: "generated", div: `<div>${activeCase.actions.join("; ")}</div>` } }
+              ]
+            }
+          }
+        ]
+      };
+
+      fhirJson.textContent = JSON.stringify(fhirDoc, null, 2);
+      fhirModal.style.display = "flex";
+    });
+
+    if (closeModalBtn) closeModalBtn.addEventListener("click", () => { fhirModal.style.display = "none"; });
+    if (copyFhirBtn) {
+      copyFhirBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(fhirJson.textContent);
+        copyFhirBtn.textContent = "Copied!";
+        setTimeout(() => { copyFhirBtn.textContent = "Copy JSON"; }, 2000);
+      });
+    }
+  }
+
+  // Panchayat Hub ROI Calculator (index.html)
+  if (panchayatSlider && panchayatVal && capexSaved && livesProtected) {
+    function updateCalculator() {
+      const count = parseInt(panchayatSlider.value, 10);
+      panchayatVal.textContent = count.toLocaleString("en-IN");
+      const savingsInrCr = ((count * 45000) / 10000000).toFixed(2);
+      capexSaved.textContent = `₹${savingsInrCr} Cr`;
+      const lives = Math.round(count * 4.2);
+      livesProtected.textContent = lives.toLocaleString("en-IN");
+    }
+
+    panchayatSlider.addEventListener("input", updateCalculator);
+    updateCalculator();
+  }
+
+  // Pilot Modal (index.html)
+  if (pilotModal && pilotForm) {
+    [openPilotBtn, openHeroPilotBtn].forEach(btn => {
+      if (btn) btn.addEventListener("click", () => { pilotModal.style.display = "flex"; });
+    });
+
+    if (closePilotModalBtn) {
+      closePilotModalBtn.addEventListener("click", () => { pilotModal.style.display = "none"; });
+    }
+
+    pilotForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      alert("Thank you! Your Gram Panchayat Pilot Request has been received. Our health-tech deployment team will contact you within 24 hours.");
+      pilotModal.style.display = "none";
+    });
+  }
 
   // =========================================================================
   // PERSISTENT MAXIMISE / FULLSCREEN CONTROLLER
@@ -480,7 +532,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Restore saved state
   const savedMaximise = localStorage.getItem(MAXIMISE_KEY) === "true";
   if (savedMaximise) {
     applyMaximiseState(true);
@@ -495,6 +546,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initial Case 1 load
-  loadCase("case_1");
+  // Initial Case load if on terminal page
+  if (scenarioSelector) {
+    loadCase("case_1");
+  }
 });

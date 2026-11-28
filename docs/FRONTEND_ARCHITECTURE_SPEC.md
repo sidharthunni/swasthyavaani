@@ -264,7 +264,7 @@ python3 test_app.py
 # 3. Check for any non-compliant emojis across frontend files
 python3 -c "
 import re, glob
-emoji_pattern = re.compile('[𐀀-􏿿]', flags=re.UNICODE)
+emoji_pattern = re.compile('[\U00010000-\U0010ffff]', flags=re.UNICODE)
 files = glob.glob('web/*.*') + glob.glob('docs/*.*')
 found = any(emoji_pattern.findall(open(f, errors='ignore').read()) for f in files)
 print('COMPLIANCE CHECK:', 'FAIL' if found else 'PASS (ZERO EMOJIS)')

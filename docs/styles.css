@@ -1,6 +1,6 @@
 /* ==========================================================================
    SwasthyaVaani - Luxury Black & White Editorial Design System
-   Conforming to the OmniFlag Luxury Editorial Standard (Screenshots 1-5),
+   Conforming to the OmniFlag Luxury Editorial Standard,
    Awwwards Precision Blueprint, and Frontline Clinical Rigor.
    Strictly Zero Emojis. High Contrast. Crisp Typography.
    ========================================================================== */
@@ -313,28 +313,6 @@ p, span, li {
   color: #FFFFFF;
 }
 
-.btn-pill-secondary-light {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: #000000;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: var(--radius-pill);
-  padding: 10px 22px;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.2s var(--ease-editorial);
-}
-
-.btn-pill-secondary-light:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
 /* Nav Micro-Buttons */
 .btn-nav-primary {
   display: inline-flex;
@@ -380,7 +358,6 @@ p, span, li {
   color: #FFFFFF;
 }
 
-/* Fullscreen / Maximise Toggle Button */
 .btn-nav-icon {
   display: inline-flex;
   align-items: center;
@@ -419,11 +396,6 @@ p, span, li {
 
 .editorial-container {
   max-width: 1200px;
-  margin: 0 auto;
-}
-
-.editorial-container-narrow {
-  max-width: 880px;
   margin: 0 auto;
 }
 
@@ -541,7 +513,7 @@ p, span, li {
   color: #FFFFFF;
 }
 
-/* 3D Kinetic Device Model Card */
+/* 3D Device Container Preview */
 .device-model-card {
   max-width: 880px;
   margin: 0 auto;
@@ -660,31 +632,130 @@ p, span, li {
 }
 
 /* =========================================================================
-   CLINICAL DIAGNOSTIC TERMINAL & 60FPS MOTION CANVAS (Section 3 - Dark)
+   RESERVED 3D MOTION HARDWARE & PROBE SUITE SECTION (Section 3 - Dark)
    ========================================================================= */
-.terminal-2col-header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: flex-end;
-  margin-bottom: 48px;
+.hardware-suite-card {
+  background: var(--bg-dark-surface);
+  border: 1px solid var(--border-dark-subtle);
+  border-radius: var(--radius-card);
+  padding: 32px 28px;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.85);
+  position: relative;
+  overflow: hidden;
 }
 
-.terminal-header-title {
-  font-size: clamp(28px, 3.8vw, 46px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+.hardware-tabs-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-dark-subtle);
+  padding-bottom: 16px;
+  overflow-x: auto;
+}
+
+.hw-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-dark-subtle);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dark-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.hw-tab-pill.active {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+  font-weight: 600;
+}
+
+.hardware-3d-viewport {
+  width: 100%;
+  height: 440px;
+  background: #000000;
+  border: 1px solid var(--border-dark-subtle);
+  border-radius: var(--radius-inner);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hw-placeholder-content {
+  text-align: center;
+  max-width: 540px;
+  padding: 24px;
+  z-index: 2;
+}
+
+.hw-device-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border-dark-subtle);
+  padding-top: 24px;
+}
+
+.hw-spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hw-spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dark-muted);
+}
+
+.hw-spec-val {
+  font-size: 13px;
+  font-weight: 500;
   color: #FFFFFF;
 }
 
-.terminal-header-desc {
-  font-size: 16px;
-  color: var(--text-dark-secondary);
-  line-height: 1.6;
+/* Gate Banner to Launch Clinical Terminal */
+.terminal-gate-banner {
+  margin-top: 28px;
+  background: #111114;
+  border: 1px solid var(--border-dark-subtle);
+  border-radius: var(--radius-inner);
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
-/* Bento Terminal Card Container */
+/* =========================================================================
+   DEDICATED FULL-SCREEN CLINICAL TERMINAL COCKPIT (terminal.html)
+   ========================================================================= */
+.cockpit-body {
+  background-color: var(--bg-dark);
+  color: var(--text-dark-primary);
+  min-height: 100vh;
+  padding-top: 90px;
+  padding-bottom: 40px;
+}
+
+.cockpit-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
 .terminal-bento-card {
   background: var(--bg-dark-surface);
   border: 1px solid var(--border-dark-subtle);
@@ -702,7 +773,7 @@ p, span, li {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(9, 9, 11, 0.94);
+  background: rgba(9, 9, 11, 0.95);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   z-index: 50;
@@ -713,12 +784,6 @@ p, span, li {
   text-align: center;
   padding: 40px 24px;
   transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.terminal-locked-overlay.unlocked {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .security-badge-rings {
@@ -1054,7 +1119,6 @@ p, span, li {
   font-weight: bold;
 }
 
-/* Action button bar */
 .terminal-action-bar {
   display: flex;
   gap: 12px;
@@ -1398,9 +1462,7 @@ p, span, li {
   color: #E4E4E7;
 }
 
-/* =========================================================================
-   RESPONSIVE ADAPTATIONS
-   ========================================================================= */
+/* Responsive Adaptations */
 @media (max-width: 960px) {
   .top-nav {
     flex-direction: column;
@@ -1426,12 +1488,12 @@ p, span, li {
 
   .reality-columns-grid,
   .pillars-grid,
-  .footer-columns-grid {
+  .footer-columns-grid,
+  .hw-device-specs-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 24px;
   }
 
-  .terminal-2col-header,
   .terminal-grid,
   .calc-grid {
     grid-template-columns: 1fr;
