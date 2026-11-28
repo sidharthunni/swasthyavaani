@@ -1,61 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" fill="none">
-  <defs>
-    <!-- Gradients -->
-    <linearGradient id="primaryGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#06B6D4"/>
-      <stop offset="50%" stop-color="#3B82F6"/>
-      <stop offset="100%" stop-color="#10B981"/>
-    </linearGradient>
-    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1E293B"/>
-    </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-
-  <!-- Logo Icon Container (60x60 centered at x=60, y=60) -->
-  <g transform="translate(15, 15)">
-    <!-- Ambient Glow Circle -->
-    <circle cx="45" cy="45" r="42" fill="url(#primaryGlow)" opacity="0.15" filter="url(#glow)"/>
-    
-    <!-- Outer Shield / Hex Ring -->
-    <rect x="5" y="5" width="80" height="80" rx="22" fill="url(#shieldBg)" stroke="url(#primaryGlow)" stroke-width="2.5"/>
-    
-    <!-- Sound Waves (Left & Right of Heartbeat) -->
-    <!-- Left Soundwave Bars -->
-    <rect x="20" y="38" width="3.5" height="14" rx="1.75" fill="#06B6D4" opacity="0.7"/>
-    <rect x="27" y="30" width="3.5" height="30" rx="1.75" fill="#06B6D4"/>
-    <rect x="34" y="24" width="3.5" height="42" rx="1.75" fill="#38BDF8"/>
-
-    <!-- Central Clinical Cross / Heartbeat Fusion -->
-    <path d="M 45 22 V 68 M 38 45 H 52" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="45" cy="45" r="5" fill="#10B981"/>
-
-    <!-- Right Soundwave Bars -->
-    <rect x="53" y="24" width="3.5" height="42" rx="1.75" fill="#38BDF8"/>
-    <rect x="60" y="30" width="3.5" height="30" rx="1.75" fill="#10B981"/>
-    <rect x="67" y="38" width="3.5" height="14" rx="1.75" fill="#10B981" opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 90" width="400" height="90" fill="none">
+  <g transform="translate(10, 10)">
+    <rect width="70" height="70" rx="18" fill="#09090B" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 16 35 Q 20 24 24 35 Q 28 46 32 35" stroke="#71717A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 38 35 Q 42 24 46 35 Q 50 46 54 35" stroke="#71717A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 20 35 H 26 L 30 18 L 35 52 L 40 26 L 44 35 H 50" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="35" cy="35" r="3.5" fill="#10B981"/>
   </g>
-
-  <!-- Wordmark -->
-  <g transform="translate(125, 30)">
-    <!-- Primary Title -->
-    <text x="0" y="38" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-size="34" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">
-      Swasthya<tspan fill="url(#primaryGlow)">Vaani</tspan>
-    </text>
-    
-    <!-- Subtitle / Tagline -->
-    <text x="2" y="60" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#94A3B8" letter-spacing="2.5">
-      VOICE-FIRST PEDIATRIC TRIAGE OS
-    </text>
-
-    <!-- Subtle Government & Clinical Status Pill -->
-    <rect x="330" y="16" width="75" height="20" rx="10" fill="#06B6D4" fill-opacity="0.12" stroke="#06B6D4" stroke-width="1"/>
-    <text x="367" y="30" font-family="'Inter', sans-serif" font-size="9" font-weight="700" fill="#38BDF8" text-anchor="middle" letter-spacing="1">
-      ABDM R4
-    </text>
-  </g>
+  <text x="96" y="44" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" letter-spacing="-0.03em">SwasthyaVaani</text>
+  <text x="97" y="64" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="10" font-weight="600" fill="#A1A1AA" letter-spacing="0.1em">VOICE-DIRECTED PEDIATRIC TRIAGE</text>
 </svg>

@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Fullscreen / Maximise
   const toggleFullscreenBtn = document.getElementById("toggleFullscreenBtn");
+  const fullscreenText = document.getElementById("fullscreenText");
 
   // Hardware Tab Switcher (index.html)
   const hwTabs = document.querySelectorAll(".hw-tab-pill");
@@ -521,11 +522,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function applyMaximiseState(isMax) {
     if (isMax) {
       document.body.classList.add("maximised-mode");
+      if (fullscreenText) fullscreenText.textContent = "Restore";
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     } else {
       document.body.classList.remove("maximised-mode");
+      if (fullscreenText) fullscreenText.textContent = "Restore";
       if (document.exitFullscreen && document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
@@ -535,6 +538,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedMaximise = localStorage.getItem(MAXIMISE_KEY) === "true";
   if (savedMaximise) {
     applyMaximiseState(true);
+  } else {
+    if (fullscreenText) fullscreenText.textContent = "Restore";
   }
 
   if (toggleFullscreenBtn) {

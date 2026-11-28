@@ -1,6 +1,6 @@
 /* ==========================================================================
    SwasthyaVaani - Luxury Black & White Editorial Design System
-   Conforming to the OmniFlag Luxury Editorial Standard,
+   Conforming to the OmniFlag Luxury Editorial Standard (Screenshot Dimensions),
    Awwwards Precision Blueprint, and Frontline Clinical Rigor.
    Strictly Zero Emojis. High Contrast. Crisp Typography.
    ========================================================================== */
@@ -87,7 +87,7 @@ p, span, li {
 }
 
 /* =========================================================================
-   TOP NAVIGATION BAR (Cyber-Glass Floating Capsule Pill)
+   TOP NAVIGATION BAR (Exact OmniFlag Cyber-Glass Floating Capsule Pill)
    ========================================================================= */
 .top-nav-wrapper {
   position: fixed;
@@ -143,9 +143,8 @@ p, span, li {
 }
 
 .brand-logo-badge svg {
-  width: 18px;
-  height: 18px;
-  stroke: #FFFFFF;
+  width: 20px;
+  height: 20px;
 }
 
 .brand-text h1 {
@@ -224,7 +223,72 @@ p, span, li {
 .nav-actions-cluster {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+/* Nav Pill Button matching Restore and GitHub buttons in screenshot */
+.btn-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #E5E7EB;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-family: var(--font-display) !important;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-nav-pill svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+}
+
+/* Primary White Action Button matching Launch Cockpit in screenshot */
+.btn-nav-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 7px 16px;
+  font-family: var(--font-display) !important;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.15);
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-nav-primary:hover {
+  background: #F4F4F5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+}
+
+.btn-nav-primary svg {
+  width: 12px;
+  height: 12px;
+  fill: #000000;
+  stroke: none;
 }
 
 /* Practitioner Status Pill */
@@ -264,7 +328,7 @@ p, span, li {
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
 }
 
-/* Pill Buttons */
+/* General Pill Buttons */
 .btn-pill-white {
   display: inline-flex;
   align-items: center;
@@ -310,70 +374,6 @@ p, span, li {
 .btn-pill-secondary-dark:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: var(--border-dark-strong);
-  color: #FFFFFF;
-}
-
-/* Nav Micro-Buttons */
-.btn-nav-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #FFFFFF;
-  color: #000000;
-  border: 1px solid #FFFFFF;
-  border-radius: var(--radius-pill);
-  padding: 6px 14px;
-  font-family: var(--font-display) !important;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.btn-nav-primary:hover {
-  background: #F4F4F5;
-  transform: translateY(-1px);
-}
-
-.btn-nav-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #E5E7EB;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-pill);
-  padding: 6px 12px;
-  font-family: var(--font-display) !important;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.btn-nav-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-}
-
-.btn-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  color: #E5E7EB;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-nav-icon:hover {
-  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
 }
 
@@ -725,7 +725,6 @@ p, span, li {
   color: #FFFFFF;
 }
 
-/* Gate Banner to Launch Clinical Terminal */
 .terminal-gate-banner {
   margin-top: 28px;
   background: #111114;
