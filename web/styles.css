@@ -2208,3 +2208,42 @@ a.btn-nav-pill svg,
   color: #52525B;
   font-size: 12px;
 }
+
+
+/* =========================================================================
+   EKALAVYA BRANDING & EMBLEM STYLING
+   ========================================================================= */
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.brand-text h1 {
+  font-family: var(--font-display) !important;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.brand-text span {
+  font-family: var(--font-display) !important;
+  font-size: 10px;
+  font-weight: 500;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  display: block;
+}
+
+.brand-logo-badge .brand-emblem-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
