@@ -116,33 +116,9 @@
         </div>
       </div>
 
-      <!-- 3D Clinical Terminal Motion Video Showcase -->
-      <div class="device-model-card hero-video-card">
-        <div class="device-card-header">
-          <div class="device-header-left">
-            <div class="device-dots">
-              <span class="device-dot dot-red"></span>
-              <span class="device-dot dot-yellow"></span>
-              <span class="device-dot dot-green"></span>
-            </div>
-            <span class="device-title">VOICE-DIRECTED CLINICAL TERMINAL &bull; 3D WORKSPACE</span>
-          </div>
-          <span class="device-hint">FIELD TELEMETRY // 60 FPS ACTIVE</span>
-        </div>
-        <div class="hero-video-wrapper">
-          <video class="hero-showcase-video" id="heroShowcaseVideo" src="assets/clinical_terminal_3d.mp4" autoplay loop muted playsinline preload="auto"></video>
-          <div class="hero-video-hud-overlay">
-            <div class="hero-video-hud-top">
-              <span class="hero-hud-badge">WISPR FLOW AUDIO DIRECTED</span>
-              <span class="hero-hud-mono">ABDM FHIR R4 NATIVE</span>
-            </div>
-            <div class="hero-video-hud-bottom">
-              <div class="hero-hud-progress-bar">
-                <div class="hero-hud-progress-fill" id="heroVideoProgressFill"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+            <!-- Pure Hero Video Showcase (Zero Frames, Zero Text, Seamless Black) -->
+      <div class="hero-frameless-video-wrapper">
+        <video class="hero-frameless-video" id="heroShowcaseVideo" src="assets/clinical_terminal_3d.mp4" autoplay loop muted playsinline preload="auto"></video>
       </div>
     </div>
   </section>
@@ -186,11 +162,11 @@
     </div>
   </section>
 
-  <!-- Section 3: 3D MOTION HARDWARE & ULTRASOUND SUITE (Obsidian Stage) -->
+    <!-- Section 3: FRONTLINE DIAGNOSTIC HARDWARE (Frameless, Equal Spacing, Seamless Black) -->
   <section id="hardware" class="section-dark">
     <div class="editorial-container">
       <div class="category-label-dark">HARDWARE SUITE &bull; 3D MOTION ECOSYSTEM</div>
-      <div class="reality-header-block" style="margin-bottom: 28px;">
+      <div class="reality-header-block" style="margin-bottom: 40px;">
         <h2 class="hero-editorial-title" style="text-align: left; margin: 0 0 14px 0; font-size: clamp(30px, 3.8vw, 48px);">
           Frontline diagnostic hardware suite.
         </h2>
@@ -199,130 +175,62 @@
         </p>
       </div>
 
-      <!-- Obsidian 3D Hardware Motion Stage (3 Parallel Moving Models & Video) -->
-      <div class="hardware-motion-showcase" id="hardwareMotionShowcase">
-        <div class="hardware-ambient-glow"></div>
+      <!-- Frameless 3-Device Motion Ecosystem (Equal Spacing, Zero Barriers, Pure Black Background) -->
+      <div class="hardware-frameless-grid" id="hardwareMotionShowcase">
         
-        <div class="hardware-motion-grid">
-          
-          <!-- Column 1: Butterfly iQ+ Ultrasound Probe (Interactive 3D Motion Object) -->
-          <div class="hardware-motion-card card-scanner-left" id="cardButterfly" data-tilt>
-            <div class="device-card-header">
-              <span class="device-status-badge">
-                <span class="status-pulse-dot dot-cyan"></span>
-                SCANNER 01 &bull; WHO-PEN
-              </span>
-              <span class="device-telemetry-tag">BLE 5.3 &bull; 100% OFFLINE</span>
+        <!-- Device 1: Butterfly iQ+ -->
+        <div class="hardware-frameless-item" id="cardButterfly" data-tilt>
+          <div class="hardware-3d-visual">
+            <div class="device-3d-floating-object floating-probe-1">
+              <img src="assets/scanner_butterfly_iq.png" alt="Butterfly iQ+" class="probe-image" draggable="false" />
             </div>
-
-            <div class="device-3d-stage">
-              <!-- Acoustic ultrasound beam projection rings -->
-              <div class="acoustic-wave-container">
-                <div class="acoustic-wave-ring wave-1"></div>
-                <div class="acoustic-wave-ring wave-2"></div>
-                <div class="acoustic-wave-ring wave-3"></div>
-              </div>
-
-              <!-- 3D Floating Object with Parallax Tilt -->
-              <div class="device-3d-floating-object floating-probe-1" id="probeObj1">
-                <img src="assets/scanner_butterfly_iq.png" alt="Butterfly iQ+ Handheld Ultrasound Probe" class="probe-image" draggable="false" />
-              </div>
-
-              <!-- Floor Reflection Shadow -->
-              <div class="probe-floor-shadow shadow-1"></div>
-            </div>
-
-            <div class="device-card-footer">
-              <h3 class="device-title">Butterfly iQ+ Ultrasound</h3>
-              <p class="device-desc">Ultrasound-on-Chip &bull; 9,000 Micro-Transducers with deep pediatric acoustic window.</p>
-              <div class="device-spec-pills">
-                <span class="spec-pill">IP67 Waterproof</span>
-                <span class="spec-pill">19 Presets</span>
-                <span class="spec-pill">Sub-Surface ESI</span>
-              </div>
+            <div class="probe-floor-shadow shadow-1"></div>
+          </div>
+          <div class="hardware-caption">
+            <h3 class="hardware-name">Butterfly iQ+</h3>
+            <div class="hardware-features">
+              <span>Voice-Directed Ultrasound</span>
+              <span class="feat-dot">&bull;</span>
+              <span>Offline Triage Sync</span>
             </div>
           </div>
-
-          <!-- Column 2: Durability Sequence Video (Cinema 3D Obsidian Chassis) -->
-          <div class="hardware-motion-card card-video-center" id="cardDurabilityVideo" data-tilt>
-            <div class="device-card-header">
-              <span class="device-status-badge badge-emerald">
-                <span class="status-pulse-dot dot-emerald"></span>
-                FIELD DURABILITY &bull; 14.0S LOOP
-              </span>
-              <span class="device-telemetry-tag">STRESS VALIDATION // 60 FPS</span>
-            </div>
-
-            <div class="device-video-stage">
-              <video class="durability-video-elem" id="durabilityVideoElem" src="assets/durability_sequence.mp4" autoplay loop muted playsinline preload="auto"></video>
-              <div class="video-hud-overlay">
-                <div class="video-hud-top">
-                  <span class="hud-pill">IMPACT RESISTANT</span>
-                  <span class="hud-mono">1.2M DROP TEST</span>
-                </div>
-                <div class="video-hud-bottom">
-                  <div class="hud-progress-bar">
-                    <div class="hud-progress-fill" id="videoProgressFill"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="device-card-footer">
-              <h3 class="device-title">Frontline Stress &amp; Impact</h3>
-              <p class="device-desc">Hermetic military-grade chassis tested for rugged all-weather field deployment across PHCs.</p>
-              <div class="device-spec-pills">
-                <span class="spec-pill">Anodized Aluminum</span>
-                <span class="spec-pill">Dust Sealed</span>
-                <span class="spec-pill">Thermal Dissipation</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Column 3: Philips Lumify Ultrasound Probe (Interactive 3D Motion Object) -->
-          <div class="hardware-motion-card card-scanner-right" id="cardLumify" data-tilt>
-            <div class="device-card-header">
-              <span class="device-status-badge">
-                <span class="status-pulse-dot dot-emerald"></span>
-                SCANNER 02 &bull; TELEMETRY
-              </span>
-              <span class="device-telemetry-tag">USB-C BUS &bull; ABHA FHIR</span>
-            </div>
-
-            <div class="device-3d-stage">
-              <!-- Acoustic optical pulse beam -->
-              <div class="acoustic-wave-container">
-                <div class="acoustic-wave-ring wave-1 green-wave"></div>
-                <div class="acoustic-wave-ring wave-2 green-wave"></div>
-                <div class="acoustic-wave-ring wave-3 green-wave"></div>
-              </div>
-
-              <!-- 3D Floating Object with Parallax Tilt -->
-              <div class="device-3d-floating-object floating-probe-2" id="probeObj2">
-                <img src="assets/scanner_philips_lumify.png" alt="Philips Lumify Transducer" class="probe-image" draggable="false" />
-              </div>
-
-              <!-- Floor Reflection Shadow -->
-              <div class="probe-floor-shadow shadow-2"></div>
-            </div>
-
-            <div class="device-card-footer">
-              <h3 class="device-title">Philips Lumify Transducer</h3>
-              <p class="device-desc">Broadband phased array transducer configured for pediatric cardiac and pulmonary screening.</p>
-              <div class="device-spec-pills">
-                <span class="spec-pill">Broadband Array</span>
-                <span class="spec-pill">Real-Time Cine</span>
-                <span class="spec-pill">Micro-Beamformer</span>
-              </div>
-            </div>
-          </div>
-
         </div>
 
-        <!-- Hint footer in dark stage -->
-        <div class="hardware-stage-hint">
-          <span>Move cursor or touch to manipulate 3D motion perspective &bull; Hardware calibrated for rural frontline durability</span>
+        <!-- Device 2: Durability Field Validation (Video) -->
+        <div class="hardware-frameless-item" id="cardDurabilityVideo" data-tilt>
+          <div class="hardware-3d-visual">
+            <div class="durability-video-wrapper">
+              <video class="durability-frameless-video" id="durabilityVideoElem" src="assets/durability_sequence.mp4" autoplay loop muted playsinline preload="auto"></video>
+            </div>
+          </div>
+          <div class="hardware-caption">
+            <h3 class="hardware-name">Durability Field Validation</h3>
+            <div class="hardware-features">
+              <span>Drop-Tested Chassis</span>
+              <span class="feat-dot">&bull;</span>
+              <span>All-Weather Frontline</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Device 3: Philips Lumify -->
+        <div class="hardware-frameless-item" id="cardLumify" data-tilt>
+          <div class="hardware-3d-visual">
+            <div class="device-3d-floating-object floating-probe-2">
+              <img src="assets/scanner_philips_lumify.png" alt="Philips Lumify" class="probe-image" draggable="false" />
+            </div>
+            <div class="probe-floor-shadow shadow-2"></div>
+          </div>
+          <div class="hardware-caption">
+            <h3 class="hardware-name">Philips Lumify</h3>
+            <div class="hardware-features">
+              <span>Pediatric Phased Array</span>
+              <span class="feat-dot">&bull;</span>
+              <span>ABHA Cloud Telemetry</span>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
