@@ -1,6 +1,7 @@
 /**
  * SwasthyaVaani - Medical Practitioner Credential Verification Gateway
  * Simulates ABDM Healthcare Professional Registry (HPR) & Government ID Verification
+ * Strictly Zero Emojis.
  */
 
 const PractitionerGate = {
@@ -88,6 +89,7 @@ const PractitionerGate = {
     const unlockTerminalBtn = document.getElementById("unlockTerminalBtn");
     const lockTerminalBtn = document.getElementById("lockTerminalBtn");
     const evaluatorBypassBtn = document.getElementById("evaluatorBypassBtn");
+    const evaluatorBypassBtnModal = document.getElementById("evaluatorBypassBtnModal");
     const sampleIdSelect = document.getElementById("sampleIdSelect");
     const scanIdCardBtn = document.getElementById("scanIdCardBtn");
     const idCardPreview = document.getElementById("idCardPreview");
@@ -127,21 +129,32 @@ const PractitionerGate = {
           scanIdCardBtn.innerHTML = `<span>Verification Confirmed</span>`;
           setTimeout(() => {
             closeModal();
-            scanIdCardBtn.innerHTML = `${AppIcons.scan} <span>Scan &amp; Verify Working Card</span>`;
-            alert(`Medical Practitioner Verified\n\nName: ${cred.name}\nDesignation: ${cred.designation}\nRegistry ID: ${cred.reg_id}\nDistrict: ${cred.district}\n\nClinical Operating System Unlocked.`);
+            scanIdCardBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg> <span>Scan &amp; Verify Working Card</span>`;
+            alert(`Medical Practitioner Verified
+
+Name: ${cred.name}
+Designation: ${cred.designation}
+Registry ID: ${cred.reg_id}
+District: ${cred.district}
+
+Clinical Operating System Unlocked.`);
           }, 500);
         }, 800);
       });
     }
 
-    if (evaluatorBypassBtn) {
-      evaluatorBypassBtn.addEventListener("click", () => {
-        const cred = this.SAMPLE_CREDENTIALS.asha_varanasi;
-        this.setSession(cred);
-        closeModal();
-        alert(`Institutional Evaluator Pass Activated\n\nLogged in as: ${cred.name} (${cred.reg_id})\nFull clinical terminal, voice dictation, biomarker HUD, and emergency 108 referral unlocked.`);
-      });
-    }
+    const triggerEvaluatorPass = () => {
+      const cred = this.SAMPLE_CREDENTIALS.asha_varanasi;
+      this.setSession(cred);
+      closeModal();
+      alert(`Institutional Evaluator Pass Activated
+
+Logged in as: ${cred.name} (${cred.reg_id})
+Full clinical terminal, voice dictation, biomarker HUD, and emergency 108 referral unlocked.`);
+    };
+
+    if (evaluatorBypassBtn) evaluatorBypassBtn.addEventListener("click", triggerEvaluatorPass);
+    if (evaluatorBypassBtnModal) evaluatorBypassBtnModal.addEventListener("click", triggerEvaluatorPass);
   },
 
   updateUI() {
@@ -166,7 +179,7 @@ const PractitionerGate = {
         statusPill.className = "practitioner-status-pill pill-verified";
       }
       if (statusText) {
-        statusText.innerHTML = `<span class="status-indicator-dot dot-active"></span> <b>${session.name}</b> (${session.reg_id}) &bull; Verified ${session.type}`;
+        statusText.innerHTML = `<span class="status-indicator-dot dot-verified"></span> <b>${session.name}</b> (${session.reg_id}) &bull; Verified ${session.type}`;
       }
       if (lockBtn) lockBtn.style.display = "inline-flex";
       if (verifyBtn) verifyBtn.style.display = "none";
@@ -178,10 +191,10 @@ const PractitionerGate = {
         terminalGrid.style.opacity = "0.45";
       }
       if (statusPill) {
-        statusPill.className = "practitioner-status-pill pill-public";
+        statusPill.className = "practitioner-status-pill";
       }
       if (statusText) {
-        statusText.innerHTML = `<span class="status-indicator-dot dot-locked"></span> Public Showcase &bull; Clinical Suite Gated`;
+        statusText.innerHTML = `<span class="status-indicator-dot dot-locked"></span> Public Showcase &bull; Gated`;
       }
       if (lockBtn) lockBtn.style.display = "none";
       if (verifyBtn) verifyBtn.style.display = "inline-flex";
@@ -191,45 +204,40 @@ const PractitionerGate = {
 
 function createIdCardSvg(type, name, regId, authority, headerColor) {
   const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-    <defs>
-      <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${headerColor}"/>
-        <stop offset="100%" stop-color="#0284c7"/>
-      </linearGradient>
-    </defs>
-    <rect width="600" height="360" rx="18" fill="#0b1120" stroke="#334155" stroke-width="2.5"/>
-    <rect width="600" height="72" rx="18" fill="url(#headerGrad)"/>
-    <rect y="54" width="600" height="18" fill="url(#headerGrad)"/>
+    <rect width="600" height="360" rx="18" fill="#09090b" stroke="#27272a" stroke-width="2"/>
+    <rect width="600" height="72" rx="18" fill="#18181b"/>
+    <rect y="54" width="600" height="18" fill="#18181b"/>
+    <line x1="0" y1="72" x2="600" y2="72" stroke="#3f3f46" stroke-width="1"/>
     
-    <text x="300" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">GOVERNMENT HEALTH SERVICE CREDENTIAL</text>
-    <text x="300" y="58" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#e0f2fe" text-anchor="middle" letter-spacing="1">${authority.toUpperCase()}</text>
+    <text x="300" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">GOVERNMENT HEALTH SERVICE CREDENTIAL</text>
+    <text x="300" y="58" font-family="'Geist', sans-serif" font-size="11" font-weight="600" fill="#a1a1aa" text-anchor="middle" letter-spacing="1">${authority.toUpperCase()}</text>
     
     <!-- Photo Box -->
-    <rect x="36" y="96" width="120" height="145" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-    <circle cx="96" cy="150" r="34" fill="#64748b"/>
-    <ellipse cx="96" cy="215" rx="48" ry="30" fill="#475569"/>
+    <rect x="36" y="96" width="120" height="145" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+    <circle cx="96" cy="150" r="34" fill="#3f3f46"/>
+    <ellipse cx="96" cy="215" rx="48" ry="30" fill="#3f3f46"/>
     
-    <rect x="36" y="252" width="120" height="28" rx="6" fill="${headerColor}" fill-opacity="0.2" stroke="${headerColor}" stroke-width="1"/>
-    <text x="96" y="271" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">${type} CADRE</text>
+    <rect x="36" y="252" width="120" height="28" rx="6" fill="#18181b" stroke="#52525b" stroke-width="1"/>
+    <text x="96" y="271" font-family="'Geist Mono', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">${type} CADRE</text>
 
     <!-- Details Box -->
-    <text x="180" y="125" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1">PRACTITIONER NAME</text>
-    <text x="180" y="148" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#f8fafc">${name}</text>
+    <text x="180" y="125" font-family="'Geist Mono', monospace" font-size="10" font-weight="600" fill="#71717a" letter-spacing="1">PRACTITIONER NAME</text>
+    <text x="180" y="148" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#ffffff">${name}</text>
 
-    <text x="180" y="184" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1">OFFICIAL HEALTH REGISTRATION ID</text>
-    <text x="180" y="206" font-family="'JetBrains Mono', monospace" font-size="16" font-weight="800" fill="#38bdf8">${regId}</text>
+    <text x="180" y="184" font-family="'Geist Mono', monospace" font-size="10" font-weight="600" fill="#71717a" letter-spacing="1">OFFICIAL HEALTH REGISTRATION ID</text>
+    <text x="180" y="206" font-family="'Geist Mono', monospace" font-size="15" font-weight="700" fill="#ffffff">${regId}</text>
 
-    <text x="180" y="240" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#10b981">ABDM HPR STATUS: VERIFIED ACTIVE</text>
-    <text x="180" y="260" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Digital Health Identification Authority of India (DISHA / NDHM)</text>
+    <text x="180" y="240" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#10b981">ABDM HPR STATUS: VERIFIED ACTIVE</text>
+    <text x="180" y="260" font-family="'Geist', sans-serif" font-size="11" fill="#71717a">Digital Health Identification Authority of India (DISHA / NDHM)</text>
 
     <!-- Seal -->
-    <rect x="470" y="105" width="95" height="95" rx="12" fill="#0284c7" fill-opacity="0.1" stroke="#38bdf8" stroke-dasharray="5"/>
-    <text x="517" y="156" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">OFFICIAL</text>
-    <text x="517" y="172" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">SEAL</text>
+    <rect x="470" y="105" width="95" height="95" rx="12" fill="#18181b" stroke="#3f3f46" stroke-dasharray="4"/>
+    <text x="517" y="156" font-family="'Geist Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">OFFICIAL</text>
+    <text x="517" y="172" font-family="'Geist Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">SEAL</text>
 
     <!-- Barcode -->
-    <rect x="36" y="296" width="528" height="34" fill="#020617" rx="6" stroke="#1e293b"/>
-    <text x="300" y="318" font-family="'JetBrains Mono', monospace" font-size="15" letter-spacing="6" fill="#64748b" text-anchor="middle">||| | ||||| | ||| |||| | || | ||| || |||</text>
+    <rect x="36" y="296" width="528" height="34" fill="#000000" rx="6" stroke="#27272a"/>
+    <text x="300" y="318" font-family="'Geist Mono', monospace" font-size="15" letter-spacing="6" fill="#71717a" text-anchor="middle">||| | ||||| | ||| |||| | || | ||| || |||</text>
   </svg>`;
 
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
