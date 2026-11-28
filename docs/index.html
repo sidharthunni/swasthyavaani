@@ -116,20 +116,33 @@
         </div>
       </div>
 
-      <!-- 3D Kinetic Device Model Card Preview -->
-      <div class="device-model-card">
+      <!-- 3D Clinical Terminal Motion Video Showcase -->
+      <div class="device-model-card hero-video-card">
         <div class="device-card-header">
           <div class="device-header-left">
             <div class="device-dots">
-              <span class="device-dot"></span>
-              <span class="device-dot"></span>
-              <span class="device-dot"></span>
+              <span class="device-dot dot-red"></span>
+              <span class="device-dot dot-yellow"></span>
+              <span class="device-dot dot-green"></span>
             </div>
-            <span class="device-title">INTERACTIVE 3D CLINICAL TERMINAL</span>
+            <span class="device-title">VOICE-DIRECTED CLINICAL TERMINAL &bull; 3D WORKSPACE</span>
           </div>
-          <span class="device-hint">ROTATE PROBE WITH MOUSE</span>
+          <span class="device-hint">FIELD TELEMETRY // 60 FPS ACTIVE</span>
         </div>
-        <div id="threeHeroCanvas" class="device-canvas-box"></div>
+        <div class="hero-video-wrapper">
+          <video class="hero-showcase-video" id="heroShowcaseVideo" src="assets/clinical_terminal_3d.mp4" autoplay loop muted playsinline preload="auto"></video>
+          <div class="hero-video-hud-overlay">
+            <div class="hero-video-hud-top">
+              <span class="hero-hud-badge">WISPR FLOW AUDIO DIRECTED</span>
+              <span class="hero-hud-mono">ABDM FHIR R4 NATIVE</span>
+            </div>
+            <div class="hero-video-hud-bottom">
+              <div class="hero-hud-progress-bar">
+                <div class="hero-hud-progress-fill" id="heroVideoProgressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

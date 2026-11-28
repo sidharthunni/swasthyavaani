@@ -615,3 +615,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   requestAnimationFrame(renderTilt);
 })();
+
+
+// Drive Hero Showcase Video Progress Bar
+(function initHeroShowcaseVideo() {
+  const heroVid = document.getElementById("heroShowcaseVideo");
+  const heroProg = document.getElementById("heroVideoProgressFill");
+  if (heroVid && heroProg) {
+    heroVid.addEventListener("timeupdate", () => {
+      if (heroVid.duration) {
+        const pct = (heroVid.currentTime / heroVid.duration) * 100;
+        heroProg.style.width = pct + "%";
+      }
+    });
+  }
+})();

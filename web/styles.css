@@ -1978,3 +1978,101 @@ a.btn-nav-pill svg,
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 16px;
 }
+
+
+/* =========================================================================
+   HERO 3D SHOWCASE VIDEO (Watermark-Free Frontline Terminal Cinema Player)
+   ========================================================================= */
+.hero-video-card {
+  max-width: 920px;
+  margin: 0 auto;
+  background: #09090B;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 16px 20px 20px 20px;
+  box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.95), 0 0 30px rgba(16, 185, 129, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.dot-red { background: #EF4444 !important; opacity: 0.8; }
+.dot-yellow { background: #F59E0B !important; opacity: 0.8; }
+.dot-green { background: #10B981 !important; opacity: 0.8; }
+
+.hero-video-wrapper {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 480px;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-showcase-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-video-hud-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.hero-video-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.hero-hud-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #10B981;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.hero-hud-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.06em;
+}
+
+.hero-video-hud-bottom {
+  width: 100%;
+}
+
+.hero-hud-progress-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hero-hud-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #10B981;
+  transition: width 0.1s linear;
+}

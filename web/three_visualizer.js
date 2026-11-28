@@ -213,5 +213,5 @@ class MedicalDevice3D {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  new MedicalDevice3D("threeHeroCanvas");
+  if (document.getElementById("threeHeroCanvas")) new MedicalDevice3D("threeHeroCanvas");
 });
