@@ -556,3 +556,62 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCase("case_1");
   }
 });
+
+
+// =========================================================================
+// 3D MOTION HARDWARE PARALLAX & VIDEO PROGRESS ENGINE
+// =========================================================================
+(function init3DHardwareMotion() {
+  const showcase = document.getElementById("hardwareMotionShowcase");
+  if (!showcase) return;
+
+  const cards = showcase.querySelectorAll("[data-tilt]");
+  const video = document.getElementById("durabilityVideoElem");
+  const progressFill = document.getElementById("videoProgressFill");
+
+  if (video && progressFill) {
+    video.addEventListener("timeupdate", () => {
+      if (video.duration) {
+        const pct = (video.currentTime / video.duration) * 100;
+        progressFill.style.width = pct + "%";
+      }
+    });
+  }
+
+  // Smooth Interactive 3D Perspective Tilt Tracking
+  let mouseX = 0, mouseY = 0;
+  let targetRx = 0, targetRy = 0;
+  let currentRx = 0, currentRy = 0;
+
+  showcase.addEventListener("mousemove", (e) => {
+    const rect = showcase.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const midX = rect.width / 2;
+    const midY = rect.height / 2;
+
+    targetRy = ((x - midX) / midX) * 12; // degrees
+    targetRx = -((y - midY) / midY) * 10; // degrees
+  });
+
+  showcase.addEventListener("mouseleave", () => {
+    targetRx = 0;
+    targetRy = 0;
+  });
+
+  function renderTilt() {
+    currentRx += (targetRx - currentRx) * 0.08;
+    currentRy += (targetRy - currentRy) * 0.08;
+
+    cards.forEach((card, idx) => {
+      const depthFactor = idx === 1 ? 1.15 : 0.95;
+      const rx = currentRx * depthFactor;
+      const ry = currentRy * depthFactor;
+      card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    });
+
+    requestAnimationFrame(renderTilt);
+  }
+
+  requestAnimationFrame(renderTilt);
+})();
