@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ekalavya | Gate 00 — Practitioner Registration &amp; Credential Verification</title>
+  <meta name="description" content="ABDM HPR & NMC practitioner credential verification gate before entering the Ekalavya Live Pediatric Triage Cockpit.">
+  <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cockpit.css">
+  <link rel="stylesheet" href="gate.css">
+</head>
+<body class="gate-body">
+
+  <!-- Floating Pill Navigation Bar -->
+  <div class="top-nav-wrapper">
+    <nav class="top-nav">
+      <div class="brand-section">
+        <a href="index.html" class="brand-link">
+          <div class="brand-logo-badge">
+            <img src="assets/ekalavya_emblem.png" alt="EKALAVYA" class="brand-emblem-img" />
+          </div>
+          <div class="brand-text">
+            <h1>EKALAVYA</h1>
+            <span>VOICE-DIRECTED PEDIATRIC TRIAGE</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="nav-view-switcher">
+        <a href="index.html#overview" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="18" height="7" x="3" y="14" rx="1"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="gate.html" id="navLiveCockpitTab" class="nav-tab active">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Live Cockpit</span>
+        </a>
+        <a href="index.html#hardware" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>3D Hardware</span>
+        </a>
+        <a href="index.html#pillars" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Architecture</span>
+        </a>
+        <a href="index.html#calculator" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Panchayat ROI</span>
+        </a>
+      </div>
+
+      <div class="nav-actions-cluster">
+        <button id="toggleFullscreenBtn" class="btn-nav-pill" title="Toggle Fullscreen">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+          <span id="fullscreenText">Restore</span>
+        </button>
+        <a href="https://github.com/sidharthunni/swasthyavaani" target="_blank" class="btn-nav-pill">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>GitHub</span>
+        </a>
+        <div id="navAuthPill" class="nav-auth-pill">
+          <span class="nav-auth-dot"></span>
+          <span id="navAuthText">Auth Required</span>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Top Sub-Header -->
+  <div class="gate-subheader">
+    <div class="gate-title-left">
+      <span>GATE 00 /</span> PRACTITIONER REGISTRATION &amp; CREDENTIAL VERIFICATION
+    </div>
+    <div class="gate-meta-right">
+      <span class="gate-meta-chip">REGISTRY: <strong>ABDM HPR / NMC</strong></span>
+      <span class="gate-meta-chip">VERIFY LATENCY: <strong id="gateLatencyHeader">0.00s</strong></span>
+      <span>&bull; OFFLINE CACHE READY</span>
+    </div>
+  </div>
+
+  <!-- Main 2-Column Borderless Layout -->
+  <main class="gate-main-grid">
+
+    <!-- LEFT COLUMN (42%): 01 / CREDENTIAL OPTICAL SCANNER -->
+    <section class="gate-col-left">
+      <div class="gate-col-header">
+        <span>01 / CREDENTIAL OPTICAL SCANNER</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+
+      <!-- Status Line -->
+      <div class="gate-scan-status">
+        <div class="gate-status-left">
+          <span id="gateStatusDot" class="gate-status-dot"></span>
+          <span id="gateStatusText">ALIGN REGISTERED ID CARD</span>
+        </div>
+      </div>
+
+      <!-- Optical Viewfinder (Webcam + Grayscale ID Badge Demo + Teal Laser) -->
+      <div id="gateViewfinder" class="gate-viewfinder" title="Click to trigger optical ID scan">
+        <video id="gateCamVideo" class="gate-cam-video" autoplay playsinline muted></video>
+        <canvas id="gateIdCanvas" width="640" height="390"></canvas>
+
+        <div class="gate-reticle-overlay">
+          <div class="gate-corner tl"></div>
+          <div class="gate-corner tr"></div>
+          <div class="gate-corner bl"></div>
+          <div class="gate-corner br"></div>
+          <div id="gateLaserLine" class="gate-laser-line"></div>
+          <div class="gate-cam-label-top">CAMERA INTAKE ACTIVE</div>
+          <div class="gate-cam-label-bot">CAMERA INTAKE ACTIVE</div>
+        </div>
+      </div>
+
+      <!-- Input Switcher + Simulate ID Scan CTA -->
+      <div class="gate-controls-strip">
+        <div class="gate-source-toggle">
+          <button id="btnGateMobileCam" class="gate-source-btn active" type="button">[ Mobile Camera (Demo) ]</button>
+          <button id="btnGateHwProbe" class="gate-source-btn" type="button">[ Hardware Probe ]</button>
+        </div>
+        <div class="gate-action-btns">
+          <button id="btnSimulateIdScan" class="btn-simulate-scan" type="button">Simulate ID Scan</button>
+          <button id="btnToggleWebcam" class="btn-use-webcam" type="button">Live Webcam</button>
+        </div>
+      </div>
+
+      <!-- Raw Credential Metadata (Borderless 2-Column Monospaced Grid) -->
+      <div class="gate-meta-section">
+        <div class="gate-meta-title">CREDENTIAL METADATA</div>
+        <div class="gate-meta-grid" id="gateMetaGrid">
+          <div class="gm-row"><span class="gm-key">HPR_ID:</span><span id="gmHprId" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key"></span><span id="gmVerifiedTag" class="gm-val dim">[PENDING]</span></div>
+
+          <div class="gm-row"><span class="gm-key">REGISTRY:</span><span id="gmRegistry" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key">STATUS:</span><span id="gmStatus" class="gm-val dim">LOCKED</span></div>
+
+          <div class="gm-row"><span class="gm-key">BIOMETRIC_OCR:</span><span id="gmOcr" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key">RETRY_CNT:</span><span id="gmRetry" class="gm-val dim">0</span></div>
+
+          <div class="gm-row"><span class="gm-key">HPR_LINK:</span><span id="gmLink" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key">VERIFY:</span><span id="gmVerifyTime" class="gm-val dim">---</span></div>
+
+          <div class="gm-row"><span class="gm-key">SECURITY:</span><span id="gmSecurity" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key">TRUST_LVL:</span><span id="gmTrust" class="gm-val dim">---</span></div>
+
+          <div class="gm-row"><span class="gm-key">HPR_STAMP:</span><span id="gmStamp" class="gm-val dim">---</span></div>
+          <div class="gm-row"><span class="gm-key">GATE:</span><span id="gmGate" class="gm-val dim">00 / LOCKED</span></div>
+        </div>
+      </div>
+
+      <!-- Agent Audio & Text Response -->
+      <div class="gate-agent-strip">
+        <div class="gate-agent-label">AGENT AUDIO &amp; TEXT RESPONSE</div>
+        <canvas id="gateMiniWave" width="520" height="34"></canvas>
+        <div id="gateAgentMsg" class="gate-agent-msg">
+          Present ABDM HPR / NMC practitioner badge to the optical scanner or click "Simulate ID Scan" to authenticate.
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (58%): 02 / CREDENTIAL VERIFICATION & COCKPIT UNLOCK -->
+    <section class="gate-col-right">
+      <div class="gate-col-header">
+        <span>02 / CREDENTIAL VERIFICATION &amp; COCKPIT UNLOCK</span>
+        <select id="profileRoleSelect" class="profile-role-select" aria-label="Preview Practitioner Profile">
+          <option value="physician" selected>Profile: Physician (NMC)</option>
+          <option value="nurse">Profile: Registered Nurse (INC)</option>
+        </select>
+      </div>
+
+      <!-- 3-Step Horizontal Progress Stepper -->
+      <div class="gate-stepper">
+        <div id="step01Pill" class="stepper-step">01. OPTICAL ID SCAN</div>
+        <span class="stepper-arrow">&rarr;</span>
+        <div id="step02Pill" class="stepper-step">02. REGISTRY VERIFICATION</div>
+        <span class="stepper-arrow">&rarr;</span>
+        <div id="step03Pill" class="stepper-step">03. CORE ACCESS UNLOCKED</div>
+      </div>
+
+      <!-- Verified Clinician Readout -->
+      <div id="clinicianProfileBlock" class="clinician-profile-block is-locked">
+        <div class="clinician-top-row">
+          <div class="clinician-name-wrap">
+            <div id="clinicianName" class="clinician-name">AWAITING CREDENTIAL SCAN...</div>
+            <span id="verifiedBadgePill" class="verified-badge-pill">UNVERIFIED</span>
+          </div>
+        </div>
+        <div id="clinicianLicenseLine" class="clinician-license-line">
+          LICENSE: <strong>---</strong> &bull; ROLE: <strong>---</strong> &bull; FACILITY: <strong>---</strong> &bull; REGISTRY TYPE: <strong>ABDM HPR</strong>
+        </div>
+      </div>
+
+      <!-- Core Cockpit Modules List (4 Cascading Rows) -->
+      <div class="modules-section">
+        <div class="modules-heading">CORE COCKPIT MODULES UNLOCKED</div>
+
+        <div class="module-list">
+          <div id="modRow01" class="module-row">
+            <span class="module-name">01 / HANDS-FREE VOICE TRIAGE ENGINE</span>
+            <span class="module-connector"></span>
+            <span class="module-state">LOCKED</span>
+          </div>
+          <div id="modRow02" class="module-row">
+            <span class="module-name">02 / OPTICAL SCAN &amp; PEDIATRIC VITALS (X-Y)</span>
+            <span class="module-connector"></span>
+            <span class="module-state">LOCKED</span>
+          </div>
+          <div id="modRow03" class="module-row">
+            <span class="module-name">03 / POINT-OF-CARE BLOOD TELEMETRY</span>
+            <span class="module-connector"></span>
+            <span class="module-state">LOCKED</span>
+          </div>
+          <div id="modRow04" class="module-row">
+            <span class="module-name">04 / ABDM FHIR R4 &amp; 108 DISPATCH</span>
+            <span class="module-connector"></span>
+            <span class="module-state">LOCKED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Row -->
+      <div class="gate-bottom-row">
+        <div class="gate-encryption-note">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>END-TO-END ENCRYPTED SESSION &bull; AUDIT LOG ACTIVE</span>
+        </div>
+
+        <a id="btnEnterCockpit" href="cockpit.html" class="btn-enter-cockpit is-disabled">
+          <span>Enter Live Cockpit</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="sec02-bottom-bar">
+    <span>EKALAVYA LIVE COCKPIT SECTION 00 &bull; POWERED BY WISPR FLOW &bull; ABDM FHIR R4 NATIVE &bull; OFFLINE EDGE TRIAGE</span>
+  </div>
+
+  <script src="ekalavya_store.js"></script>
+  <script src="mockAuthGate.js"></script>
+</body>
+</html>
