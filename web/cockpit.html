@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ekalavya | Live Voice Triage Cockpit</title>
+  <meta name="description" content="Voice-directed pediatric triage communication cockpit between frontline practitioner and Ekalavya AI clinical agent in Malayalam and Hindi.">
+  <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cockpit.css">
+</head>
+<body class="voice-cockpit-body">
+
+  <!-- Floating Navigation Bar (Exact Ekalavya Cyber-Glass Dimensions) -->
+  <div class="top-nav-wrapper">
+    <nav class="top-nav">
+      <!-- Left: Emblem & Brand Name -->
+      <div class="brand-section">
+        <a href="index.html" class="brand-link">
+          <div class="brand-logo-badge">
+            <img src="assets/ekalavya_emblem.png" alt="EKALAVYA" class="brand-emblem-img" />
+          </div>
+          <div class="brand-text">
+            <h1>EKALAVYA</h1>
+            <span>VOICE-DIRECTED PEDIATRIC TRIAGE</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Pill View Switcher -->
+      <div class="nav-view-switcher">
+        <a href="index.html#overview" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="18" height="7" x="3" y="14" rx="1"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="cockpit.html" class="nav-tab active">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Live Cockpit</span>
+        </a>
+        <a href="index.html#hardware" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>3D Hardware</span>
+        </a>
+        <a href="index.html#pillars" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Architecture</span>
+        </a>
+        <a href="index.html#calculator" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Panchayat ROI</span>
+        </a>
+      </div>
+
+      <!-- Right: Action Cluster (Restore, GitHub, Live Listening/Agent Status Pill) -->
+      <div class="nav-actions-cluster">
+        <button id="toggleFullscreenBtn" class="btn-nav-pill" title="Toggle Persistent Fullscreen">
+          <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+          <span id="fullscreenText">Restore</span>
+        </button>
+        <a href="https://github.com/sidharthunni/swasthyavaani" target="_blank" class="btn-nav-pill">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>GitHub</span>
+        </a>
+        <button id="navLiveStatusPill" class="nav-status-pill-active is-listening" title="Toggle Voice Capture">
+          <span class="nav-status-dot"></span>
+          <span id="navLiveStatusText">Listening</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Sub-Header Strip: 2-Language Switcher (Malayalam, Hindi) + Cycle Telemetry -->
+  <div class="cockpit-subheader">
+    <div class="lang-switcher-group" role="tablist" aria-label="Clinical Language Selector">
+      <button id="langBtnMl" class="lang-pill-btn active" data-lang="ml" role="tab" aria-selected="true">
+        മലയാളം (MALAYALAM)
+      </button>
+      <button id="langBtnHi" class="lang-pill-btn" data-lang="hi" role="tab" aria-selected="false">
+        हिन्दी (HINDI)
+      </button>
+    </div>
+
+    <div class="cycle-telemetry-strip">
+      <span class="telemetry-dot"></span>
+      <span id="cycleTelemetryText">CYCLE 01 / 03 &bull; USER INTAKE POV &bull; OFFLINE EDGE MODE &bull; 100% SYNCED</span>
+    </div>
+  </div>
+
+  <!-- Main Split Communication Workspace -->
+  <main class="cockpit-main-split">
+
+    <!-- Left / Center Stage: Active Voice Visualizer & Protocol Transcript -->
+    <section class="voice-stage" aria-live="polite">
+      <div id="stagePhaseHeader" class="stage-phase-header">
+        USER SPEAKING &bull; PRACTITIONER VOICE INTAKE
+      </div>
+
+      <!-- Centerpiece Circular Radial Waveform Orb -->
+      <div class="waveform-orb-container">
+        <canvas id="radialWaveformCanvas" width="680" height="680"></canvas>
+        <button id="orbCenterBtn" class="orb-center-btn is-active" aria-label="Toggle microphone or audio playback">
+          <!-- Default Microphone SVG (swaps to Speaker SVG in Agent Mode) -->
+          <svg id="orbMicIcon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+          <svg id="orbSpeakerIcon" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Vernacular Transcript + English Translation + ASR Telemetry (Starts Clean/Empty) -->
+      <div class="transcript-stage-block">
+        <div id="primaryVernacularText" class="primary-vernacular-text is-placeholder"></div>
+        <div id="englishClinicalSubtext" class="english-clinical-subtext"></div>
+        <div id="asrTelemetryCaption" class="asr-telemetry-caption">
+          &lt;300MS WISPR FLOW INDIC ASR &bull; CONFIDENCE: 98.4%
+        </div>
+
+        <!-- Contextual Certified Scanner Directive Link (Appears when Agent directs a scan) -->
+        <div id="scannerDirectiveBar" class="scanner-directive-bar">
+          <span id="scannerDirectiveLabel" class="scanner-directive-label">CDSCO-CERTIFIED PROBE DIRECTIVE ACTIVE</span>
+          <a id="scannerLaunchLink" href="terminal.html?mode=scanner&scan=conjunctiva" class="btn-scanner-launch">
+            Launch Certified Scanner &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Primary 3-Button Control Row (Matches Mockups 1 & 2) -->
+      <div class="stage-controls-row">
+        <!-- Left Secondary Button: Pause Intake / Pause Response -->
+        <button id="btnLeftControl" class="ctrl-pill-dark">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="btnLeftControlLabel">Pause Intake</span>
+        </button>
+
+        <!-- Center Primary White Button: Commit Transcript / Acknowledge -->
+        <button id="btnCenterPrimary" class="ctrl-pill-white">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="btnCenterPrimaryLabel">Commit Transcript</span>
+        </button>
+
+        <!-- Right Secondary Button: Retry Loop / Re-read -->
+        <button id="btnRightControl" class="ctrl-pill-dark">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span id="btnRightControlLabel">Retry Loop</span>
+        </button>
+      </div>
+
+      <!-- Wispr Flow Direct Dictation & Quick Demo Cycle Bar -->
+      <div class="wispr-dictation-strip">
+        <div class="wispr-input-wrapper">
+          <input
+            id="wisprDictationInput"
+            type="text"
+            class="wispr-input-field"
+            placeholder="Speak via mic or dictate directly with Wispr Flow app here (Malayalam / Hindi)..."
+            autocomplete="off"
+          />
+          <button id="btnDictationSend" class="quick-sample-chip" style="color: #E4E4E7; border-color: rgba(255,255,255,0.22);">
+            Send
+          </button>
+        </div>
+        <div id="quickSampleChips" class="wispr-quick-chips">
+          <!-- Populated dynamically per active language (Malayalam / Hindi) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Conversation Log & Triage History -->
+    <aside class="history-sidebar">
+      <div class="history-sidebar-header">
+        <span class="history-sidebar-title">CONVERSATION LOG &amp; TRIAGE HISTORY</span>
+        <button id="btnResetSession" class="btn-reset-session" title="Start New Triage Session">New Session</button>
+      </div>
+
+      <div id="historyLogList" class="history-log-list">
+        <!-- Dynamically rendered conversation cycles -->
+      </div>
+
+      <div class="imnci-footer-card">
+        <div id="imnciStatusBox" class="imnci-status-box">
+          <span id="imnciStatusText">IMNCI DECISION ENGINE &bull; STANDBY</span>
+        </div>
+        <a href="terminal.html" class="imnci-terminal-link">
+          Open Optical Scanner &amp; ABDM FHIR Terminal &rarr;
+        </a>
+      </div>
+    </aside>
+
+  </main>
+
+  <script src="cockpit.js"></script>
+</body>
+</html>
