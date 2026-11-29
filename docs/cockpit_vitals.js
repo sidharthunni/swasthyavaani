@@ -468,14 +468,14 @@
     vitalsCtx.textAlign = "left";
     vitalsCtx.fillText("IMNCI DANGER THRESHOLD (CRITICAL)", padL + 8, dangerY - 8);
 
-    // 4. Plot All 6 Vital Curves (smooth Bezier curves)
+    // 4. Plot All 6 Vital Curves (Dark-Adapted Clinical Accents: Crimson RR, Amber HR, Teal SpO2)
     const curveSpecs = [
-      { key: "rr",   stroke: "#FFFFFF", width: 2.8, dash: [] },
-      { key: "hr",   stroke: "rgba(228, 228, 231, 0.8)", width: 1.9, dash: [7, 5] },
-      { key: "temp", stroke: "rgba(180, 180, 190, 0.75)", width: 1.5, dash: [] },
-      { key: "spo2", stroke: "rgba(161, 161, 170, 0.75)", width: 1.6, dash: [2, 4] },
-      { key: "hb",   stroke: "rgba(212, 212, 216, 0.55)", width: 1.4, dash: [10, 4, 2, 4] },
-      { key: "bp",   stroke: "rgba(113, 113, 122, 0.65)", width: 1.3, dash: [3, 6] },
+      { key: "rr",   stroke: "#EF4444", width: 2.8, dash: [] },
+      { key: "hr",   stroke: "#F59E0B", width: 2.0, dash: [7, 5] },
+      { key: "spo2", stroke: "#2DD4BF", width: 2.0, dash: [] },
+      { key: "temp", stroke: "rgba(228, 228, 231, 0.78)", width: 1.5, dash: [2, 4] },
+      { key: "hb",   stroke: "rgba(248, 113, 113, 0.65)", width: 1.5, dash: [10, 4, 2, 4] },
+      { key: "bp",   stroke: "rgba(161, 161, 170, 0.6)", width: 1.3, dash: [3, 6] },
     ];
 
     const liveX = padL + plotW * 0.94;
@@ -679,22 +679,22 @@
       muacCtx.fillText(labelText, padL + plotW - 6, endY - 8);
     }
 
-    drawRefCurve(cfg.medianFn, "rgba(228, 228, 231, 0.78)", 1.8, [], "MEDIAN / 50th");
-    drawRefCurve(cfg.mamFn, "rgba(161, 161, 170, 0.72)", 1.5, [6, 5], cfg.mamLabel);
-    drawRefCurve(cfg.samFn, "#FFFFFF", 2.2, [5, 5], cfg.samLabel);
+    drawRefCurve(cfg.medianFn, "#2DD4BF", 2.0, [], "MEDIAN / 50th");
+    drawRefCurve(cfg.mamFn, "#F59E0B", 1.7, [6, 5], cfg.mamLabel);
+    drawRefCurve(cfg.samFn, "#EF4444", 2.3, [5, 5], cfg.samLabel);
 
-    // Patient Plotted Point (Glowing White Marker + Floating Callout Box)
+    // Patient Plotted Point (Glowing Crimson Marker + Floating Callout Box)
     const px = mapX(vState.patientAgeMo);
     const py = mapY(cfg.patientVal);
 
     muacCtx.save();
-    muacCtx.shadowColor = "#FFFFFF";
-    muacCtx.shadowBlur = 18;
-    muacCtx.fillStyle = "#FFFFFF";
+    muacCtx.shadowColor = "#EF4444";
+    muacCtx.shadowBlur = 20;
+    muacCtx.fillStyle = "#EF4444";
     muacCtx.beginPath();
-    muacCtx.arc(px, py, 6.2, 0, Math.PI * 2);
+    muacCtx.arc(px, py, 6.4, 0, Math.PI * 2);
     muacCtx.fill();
-    muacCtx.strokeStyle = "rgba(255,255,255,0.45)";
+    muacCtx.strokeStyle = "rgba(239, 68, 68, 0.5)";
     muacCtx.lineWidth = 2;
     muacCtx.beginPath();
     muacCtx.arc(px, py, 12, 0, Math.PI * 2);

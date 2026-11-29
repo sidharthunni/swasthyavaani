@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ekalavya | Section 03 — Point-of-Care Blood Telemetry</title>
+  <meta name="description" content="Point-of-Care pediatric hematology, inflammatory CRP biomarkers, and ABDM FHIR R4 physician sign-off.">
+  <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cockpit.css">
+  <link rel="stylesheet" href="blood_telemetry.css">
+</head>
+<body class="blood-telemetry-body">
+
+  <!-- Floating Navigation Bar (Identical Ekalavya Capsule) -->
+  <div class="top-nav-wrapper">
+    <nav class="top-nav">
+      <div class="brand-section">
+        <a href="index.html" class="brand-link">
+          <div class="brand-logo-badge">
+            <img src="assets/ekalavya_emblem.png" alt="EKALAVYA" class="brand-emblem-img" />
+          </div>
+          <div class="brand-text">
+            <h1>EKALAVYA</h1>
+            <span>VOICE-DIRECTED PEDIATRIC TRIAGE</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="nav-view-switcher">
+        <a href="index.html#overview" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="18" height="7" x="3" y="14" rx="1"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="cockpit.html" class="nav-tab active">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Live Cockpit</span>
+        </a>
+        <a href="index.html#hardware" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>3D Hardware</span>
+        </a>
+        <a href="index.html#pillars" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Architecture</span>
+        </a>
+        <a href="index.html#calculator" class="nav-tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Panchayat ROI</span>
+        </a>
+      </div>
+
+      <div class="nav-actions-cluster">
+        <button id="toggleFullscreenBtn" class="btn-nav-pill" title="Toggle Fullscreen">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+          <span id="fullscreenText">Restore</span>
+        </button>
+        <a href="https://github.com/sidharthunni/swasthyavaani" target="_blank" class="btn-nav-pill">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="cockpit.html" class="nav-status-pill-active is-speaking" style="text-decoration: none;" title="Return to Voice & Vitals Cockpit (State Preserved)">
+          <span class="nav-status-dot"></span>
+          <span>Telemetry Live</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Sub-Header Strip: Section 03 + Seamless Switch Back to Live Cockpit -->
+  <div class="bt-subheader">
+    <div class="bt-title-left">
+      <a href="cockpit.html" class="bt-back-pill">&larr; Live Cockpit (Voice &amp; Vitals)</a>
+      <div class="bt-section-title">
+        <span>SECTION 03 /</span> POINT-OF-CARE BLOOD TELEMETRY
+      </div>
+    </div>
+
+    <div class="bt-meta-right">
+      <select id="btPatientSelect" class="bt-patient-select" aria-label="Patient Selector">
+        <option value="AARAV KUMAR|11">PATIENT: AARAV KUMAR &bull; 11M</option>
+        <option value="GAURI SHARMA|14">PATIENT: GAURI SHARMA &bull; 14M</option>
+        <option value="ARJUN PATEL|22">PATIENT: ARJUN PATEL &bull; 22M</option>
+      </select>
+      <select id="btCaseSelect" class="bt-patient-select" aria-label="Case ID Selector">
+        <option value="EV-2026-0492">CASE_ID: EV-2026-0492</option>
+        <option value="EV-2026-0493">CASE_ID: EV-2026-0493</option>
+      </select>
+      <span class="bt-sync-text">&bull; OFFLINE EDGE SYNC &bull; 100% READY</span>
+    </div>
+  </div>
+
+  <!-- Main Borderless 35% / 65% Split -->
+  <main class="bt-main-grid">
+
+    <!-- LEFT COLUMN: 01 / LAB SENSOR INPUT -->
+    <section class="bt-col-left">
+      <div class="bt-col-header">
+        <span>01 / LAB SENSOR INPUT</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      </div>
+
+      <!-- Sensor Toggle Row -->
+      <div class="sensor-toggle-row">
+        <div class="sensor-status-label">
+          <span id="btSensorDot" class="sensor-dot"></span>
+          <span id="btSensorStatusText">SENSOR CONNECTED &bull; BLOOD SAMPLE INSERTED</span>
+        </div>
+        <button id="btSensorSwitch" class="sensor-switch" type="button" aria-label="Toggle Lab Sensor"></button>
+      </div>
+
+      <!-- Grayscale Photo-Colorimetric RDT / Blood Strip Scanner -->
+      <div class="rdt-viewport">
+        <canvas id="rdtSensorCanvas" width="640" height="390"></canvas>
+        <div id="rdtHudCaption" class="rdt-hud-caption">
+          READING COMPLETE &bull; PHOTO-COLORIMETRIC<br />SENSOR SYNCED
+        </div>
+      </div>
+
+      <!-- Certified Medical Analysis Monospaced Borderless Table -->
+      <div class="lab-analysis-block">
+        <div class="lab-analysis-title">CERTIFIED MEDICAL ANALYSIS</div>
+        <table class="lab-metrics-table">
+          <tbody id="btLabTableBody">
+            <!-- Live-updated 8 biomarkers -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Borderless Agent Audio & Text Response -->
+      <div class="bt-agent-response">
+        <div class="bt-agent-head">
+          <span>AGENT AUDIO &amp; TEXT RESPONSE</span>
+          <button id="btSpeakBtn" class="sec02-replay-btn" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>Speak</span>
+          </button>
+        </div>
+        <canvas id="btMiniWaveCanvas" class="bt-mini-wave" width="480" height="36"></canvas>
+        <div id="btAgentNative" class="bt-agent-native"></div>
+        <div id="btAgentEn" class="bt-agent-en"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: 02 / HEMATOLOGY & INFLAMMATORY BIOMARKERS (X-Y) -->
+    <section class="bt-col-right">
+      <div class="bt-col-header">
+        <span>02 / HEMATOLOGY &amp; INFLAMMATORY BIOMARKERS (X-Y)</span>
+        <span style="font-size: 10.5px; color: #71717A;">DUAL-AXIS POCT DIAGNOSTICS</span>
+      </div>
+
+      <!-- 3-Tab Segmented Switcher -->
+      <div class="bt-tab-bar" role="tablist">
+        <button id="btTabLab" class="bt-tab-btn active" data-bttab="lab" role="tab" aria-selected="true">LAB METRICS (X-Y)</button>
+        <button id="btTabHist" class="bt-tab-btn" data-bttab="hist" role="tab" aria-selected="false">HISTORICAL LABS</button>
+        <button id="btTabReview" class="bt-tab-btn" data-bttab="review" role="tab" aria-selected="false">PHYSICIAN REVIEW</button>
+      </div>
+
+      <!-- TAB 1: LAB METRICS (X-Y) -->
+      <div id="btPaneLab" class="bt-pane active">
+        <div class="bt-chips-row">
+          <span class="bt-chip active">[ Active Sample: CBC + CRP ]</span>
+          <span class="bt-chip">[ Multi-Signal Fusion ]</span>
+          <span class="bt-chip">[ System Calibration: 100% ]</span>
+        </div>
+
+        <div class="bt-graph-wrap">
+          <canvas id="bloodBiomarkerCanvas" width="980" height="450"></canvas>
+
+          <div class="bt-floating-callout">
+            <div class="bt-callout-title">CURRENT POINT-OF-CARE RESULTS</div>
+            <div>&bull; HB TOTAL: <span id="btCalloutHb" class="bt-text-red">6.4 g/dL [CRITICAL ANEMIA]</span></div>
+            <div>&bull; CRP (SEPSIS): <span id="btCalloutCrp" class="bt-text-amber">24.5 mg/L [ELEVATED]</span></div>
+            <div>&bull; VERDICT: <strong style="color: #FFFFFF;">High-Risk Severe Pediatric Triage</strong></div>
+          </div>
+
+          <div class="bt-signoff-stamp">
+            <div>LAB STATUS: <strong>COMPLETED</strong></div>
+            <div>&bull; SIGNED BY CERTIFIED PHYSICIAN <strong id="btSignedDoc">Dr. S. MENON</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: HISTORICAL LABS -->
+      <div id="btPaneHist" class="bt-pane">
+        <div class="bt-chips-row">
+          <span class="bt-chip active">5-Day Longitudinal Trajectory</span>
+          <span class="bt-chip">ABDM Synced</span>
+        </div>
+        <table class="bt-history-table">
+          <thead>
+            <tr>
+              <th>TIMELINE</th>
+              <th>HB_TOTAL (g/dL)</th>
+              <th>HEMATOCRIT (%)</th>
+              <th>WBC (x10³/µL)</th>
+              <th>CRP (mg/L)</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="btHistoricalTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB 3: PHYSICIAN REVIEW -->
+      <div id="btPaneReview" class="bt-pane">
+        <div class="physician-review-block">
+          <div class="pr-row"><span class="pr-label">ATTENDING PHYSICIAN</span><span class="pr-val">Dr. S. MENON (MD Pediatrics)</span></div>
+          <div class="pr-row"><span class="pr-label">ABDM HPR VERIFICATION ID</span><span class="pr-val bt-text-teal">HPR-KL-2026-88412 &bull; VERIFIED</span></div>
+          <div class="pr-row"><span class="pr-label">CONFIRMATORY DIAGNOSIS</span><span class="pr-val bt-text-red">Severe Microcytic Anemia + High Sepsis Risk</span></div>
+          <div class="pr-row"><span class="pr-label">IMNCI ESCALATION PROTOCOL</span><span class="pr-val">Immediate 108 Ambulance Referral to District PICU / NRC</span></div>
+          <div class="pr-row"><span class="pr-label">VOICE + OPTICAL + POCT FUSION</span><span class="pr-val">98.6% Bayesian Posterior Confidence</span></div>
+        </div>
+      </div>
+
+      <!-- Bottom Footer CTA -->
+      <div class="bt-footer-cta">
+        <span>&#10022; BAYESIAN POINT-OF-CARE DIAGNOSTICS &bull; CONFIDENCE: <strong style="color:#FFFFFF;" id="btConfText">98.6%</strong></span>
+        <button id="btnLockTransfer" class="btn-lock-transfer" type="button">
+          Lock Diagnosis &amp; Transfer to Hospital Referral System &rarr;
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="sec02-bottom-bar">
+    <span>EKALAVYA LIVE COCKPIT SECTION 03 &bull; POWERED BY WISPR FLOW &bull; ABDM FHIR R4 NATIVE &bull; OFFLINE EDGE TRIAGE</span>
+  </div>
+
+  <!-- ABDM FHIR R4 Referral & 108 Transfer Modal -->
+  <div id="fhirModalBackdrop" class="fhir-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fhir-modal-box">
+      <div class="fhir-modal-header">
+        <span class="fhir-modal-title">DIAGNOSIS LOCKED &bull; ABDM FHIR R4 HOSPITAL REFERRAL BUNDLE</span>
+        <button id="btnCloseFhirModal" class="fhir-modal-close" type="button">Close</button>
+      </div>
+      <pre id="fhirJsonPre" class="fhir-json-pre"></pre>
+      <div class="fhir-modal-actions">
+        <span class="fhir-dispatch-badge">&#9679; 108 AMBULANCE &amp; DISTRICT PICU ALERT QUEUED</span>
+        <div class="fhir-btn-group">
+          <button id="btnCopyFhir" class="ctrl-pill-dark" type="button" style="padding: 8px 16px; font-size: 12px;">Copy JSON</button>
+          <button id="btnDownloadFhir" class="ctrl-pill-white" type="button" style="padding: 8px 18px; font-size: 12px;">Download FHIR R4 JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="ekalavya_store.js"></script>
+  <script src="blood_telemetry.js"></script>
+</body>
+</html>

@@ -1154,8 +1154,58 @@
   }
 
   // =========================================================================
-  // 11. Initialization (Starts completely clean with no hardcoded statement)
+  // 11. Persistent State Hydration & Auto-Save (Preserves state across pages)
   // =========================================================================
+  function persistCockpitDialogue() {
+    if (!window.EkalavyaStore) return;
+    window.EkalavyaStore.save({
+      lang: state.lang,
+      dialogue: {
+        sessionId: state.sessionId,
+        phase: state.phase,
+        cycleNumber: state.cycleNumber,
+        draftTranscript: state.draftTranscript,
+        draftTranslation: state.draftTranslation,
+        currentAgentNative: state.currentAgentNative,
+        currentAgentEn: state.currentAgentEn,
+        pendingAgentEntry: state.pendingAgentEntry,
+        currentScannerAction: state.currentScannerAction,
+        engineStatus: state.engineStatus,
+        triageCategory: state.triageCategory,
+        sidebarEntries: state.sidebarEntries,
+      },
+    });
+  }
+
+  function hydrateCockpitDialogue() {
+    if (!window.EkalavyaStore) return;
+    const saved = window.EkalavyaStore.load();
+    if (saved && saved.lang) state.lang = saved.lang;
+    const d = saved && saved.dialogue;
+    if (d) {
+      state.sessionId = d.sessionId || null;
+      state.phase = d.phase || "intake";
+      state.cycleNumber = d.cycleNumber || 1;
+      state.draftTranscript = d.draftTranscript || "";
+      state.draftTranslation = d.draftTranslation || "";
+      state.currentAgentNative = d.currentAgentNative || "";
+      state.currentAgentEn = d.currentAgentEn || "";
+      state.pendingAgentEntry = d.pendingAgentEntry || null;
+      state.currentScannerAction = d.currentScannerAction || null;
+      state.engineStatus = d.engineStatus || "IMNCI DECISION ENGINE · STANDBY";
+      state.triageCategory = d.triageCategory || null;
+      state.sidebarEntries = Array.isArray(d.sidebarEntries) ? d.sidebarEntries : [];
+    }
+  }
+
+  // Hook persistCockpitDialogue into updateUI so every state transition is saved automatically
+  const _origUpdateUI = updateUI;
+  updateUI = function () {
+    _origUpdateUI();
+    persistCockpitDialogue();
+  };
+
+  hydrateCockpitDialogue();
   renderQuickSampleChips();
   updateUI();
   renderWaveformLoop();

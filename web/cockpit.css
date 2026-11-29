@@ -1394,7 +1394,7 @@ body.voice-cockpit-body {
   top: 0;
   bottom: 0;
   left: calc(75% - 36px);
-  border-left: 1.5px dashed rgba(255, 255, 255, 0.38);
+  border-left: 1.5px dashed rgba(239, 68, 68, 0.78);
   pointer-events: none;
   z-index: 3;
 }
@@ -1407,7 +1407,7 @@ body.voice-cockpit-body {
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
-  color: #A1A1AA;
+  color: #F87171;
 }
 
 .risk-rows-mount {
@@ -1453,20 +1453,20 @@ body.voice-cockpit-body {
 }
 
 .risk-bar-fill.tier-high {
-  background: #FFFFFF;
+  background: #EF4444;
 }
 
 .risk-bar-fill.tier-med {
-  background: linear-gradient(90deg, #D4D4D8, #E4E4E7);
+  background: #F59E0B;
 }
 
 .risk-bar-fill.tier-hatch {
   background: repeating-linear-gradient(
     -45deg,
-    #71717A,
-    #71717A 6px,
-    #52525B 6px,
-    #52525B 12px
+    #F59E0B,
+    #F59E0B 6px,
+    #92400E 6px,
+    #92400E 12px
   );
 }
 
