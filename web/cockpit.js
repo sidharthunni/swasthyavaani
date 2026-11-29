@@ -957,12 +957,25 @@
       dom.orbCenterBtn.classList.toggle("is-active", state.isAgentSpeaking);
     }
 
-    // Contextual Scanner Directive Bar
+    // Contextual Scanner Directive Bar (Smooth-scrolls to Section 02 on same page)
     if (!isIntake && state.currentScannerAction) {
       dom.scannerDirectiveBar.classList.add("visible");
       dom.scannerDirectiveLabel.textContent = "CDSCO-CERTIFIED SCANNER DIRECTIVE";
-      dom.scannerLaunchLink.textContent = `${state.currentScannerAction.label} →`;
-      dom.scannerLaunchLink.href = state.currentScannerAction.target_url;
+      dom.scannerLaunchLink.textContent = `${state.currentScannerAction.label} ↓`;
+      dom.scannerLaunchLink.href = "#section-02-scanner";
+      dom.scannerLaunchLink.onclick = () => {
+        const scanType = state.currentScannerAction.scan_type;
+        if (scanType === "muac") {
+          const muacTab = document.getElementById("tabBtnMuac");
+          if (muacTab) muacTab.click();
+        } else if (scanType === "triage") {
+          const riskTab = document.getElementById("tabBtnRisk");
+          if (riskTab) riskTab.click();
+        } else {
+          const vitalsTab = document.getElementById("tabBtnVitals");
+          if (vitalsTab) vitalsTab.click();
+        }
+      };
     } else {
       dom.scannerDirectiveBar.classList.remove("visible");
     }

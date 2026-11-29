@@ -121,11 +121,11 @@
           &lt;300MS WISPR FLOW INDIC ASR &bull; CONFIDENCE: 98.4%
         </div>
 
-        <!-- Contextual Certified Scanner Directive Link (Appears when Agent directs a scan) -->
+        <!-- Contextual Certified Scanner Directive Link (Smooth-scrolls to Section 02 below) -->
         <div id="scannerDirectiveBar" class="scanner-directive-bar">
           <span id="scannerDirectiveLabel" class="scanner-directive-label">CDSCO-CERTIFIED PROBE DIRECTIVE ACTIVE</span>
-          <a id="scannerLaunchLink" href="terminal.html?mode=scanner&scan=conjunctiva" class="btn-scanner-launch">
-            Launch Certified Scanner &rarr;
+          <a id="scannerLaunchLink" href="#section-02-scanner" class="btn-scanner-launch">
+            Scroll to Optical Scanner &amp; Vitals &darr;
           </a>
         </div>
       </div>
@@ -194,6 +194,285 @@
 
   </main>
 
+  <!-- ========================================================================
+       SECTION 02 / OPTICAL SCAN & PEDIATRIC VITALS (Scroll-Down Extension)
+       Matches Concept UI States 1 (Live Vitals), 2 (WHO MUAC), 3 (Risk Ranking)
+       ======================================================================== -->
+  <section id="section-02-scanner" class="cockpit-section-02">
+
+    <!-- Section 02 Top Telemetry Strip -->
+    <div class="sec02-subheader">
+      <div class="sec02-title-group">
+        <span class="sec02-index">SECTION 02 /</span>
+        <span class="sec02-heading">OPTICAL SCAN &amp; PEDIATRIC VITALS</span>
+      </div>
+      <div class="sec02-meta-controls">
+        <select id="patientAgeSelect" class="sec02-pill-select" aria-label="Patient Age">
+          <option value="6">AGE: 6 MONTHS</option>
+          <option value="11" selected>AGE: 11 MONTHS</option>
+          <option value="18">AGE: 18 MONTHS</option>
+          <option value="36">AGE: 36 MONTHS</option>
+        </select>
+        <select id="telemetryWindowSelect" class="sec02-pill-select" aria-label="Telemetry Window">
+          <option value="30">WINDOW: LIVE 30S</option>
+          <option value="60" selected>WINDOW: LIVE 60S</option>
+          <option value="120">WINDOW: LIVE 120S</option>
+        </select>
+        <span class="sec02-sync-badge">
+          <span class="telemetry-dot"></span>
+          OFFLINE EDGE SYNC &bull; 100% READY
+        </span>
+      </div>
+    </div>
+
+    <!-- Section 02 Two-Column Main Workspace -->
+    <div class="sec02-grid">
+
+      <!-- LEFT COLUMN: 01 / OPTICAL SCANNER INPUT -->
+      <div class="sec02-col-left">
+        <div class="sec02-panel-header">
+          <span>01 / OPTICAL SCANNER INPUT</span>
+          <div class="sec02-header-actions">
+            <button id="btnRunSimulatedScan" class="sec02-mini-action" title="Trigger Optical Biomarker Scan">Run Scan</button>
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+          </div>
+        </div>
+
+        <!-- Viewfinder / Hardware Probe Stage -->
+        <div class="scanner-viewport-card">
+          <!-- Mode A: Mobile Camera (Demo) Viewfinder -->
+          <div id="cameraViewfinderPane" class="scanner-pane active">
+            <video id="liveCameraVideo" class="live-camera-video" autoplay playsinline muted></video>
+            <canvas id="demoOpticalCanvas" class="demo-optical-canvas" width="640" height="400"></canvas>
+
+            <!-- HUD Reticle Overlay -->
+            <div class="scanner-hud-overlay">
+              <div class="hud-corner tl"></div>
+              <div class="hud-corner tr"></div>
+              <div class="hud-corner bl"></div>
+              <div class="hud-corner br"></div>
+              <div class="hud-center-reticle">
+                <div class="reticle-corner rtl"></div>
+                <div class="reticle-corner rtr"></div>
+                <div class="reticle-corner rbl"></div>
+                <div class="reticle-corner rbr"></div>
+                <div class="reticle-crosshair"></div>
+              </div>
+              <div class="hud-scan-beam"></div>
+              <div id="hudViewfinderCaption" class="hud-viewfinder-caption">
+                LIVE VIEWFINDER &bull; ALIGN LOWER EYELID CONJUNCTIVA<br />AUTO-FOCUS ACTIVE
+              </div>
+              <button id="btnEnableLiveCam" class="hud-cam-toggle-btn" title="Use Real Device Camera">
+                Use Device Camera
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode B: Certified Hardware Probe Connector (Butterfly iQ+ & Philips Lumify 3D Motion) -->
+          <div id="hardwareProbePane" class="scanner-pane">
+            <div class="probe-connect-stage">
+              <div class="probe-stage-header">
+                <span class="probe-badge-mono">CDSCO-CERTIFIED USB-C / BLE DIAGNOSTIC BRIDGE</span>
+                <span id="probeConnectionState" class="probe-conn-pill">STANDBY &bull; SELECT PROBE</span>
+              </div>
+
+              <div class="probe-cards-grid">
+                <!-- Butterfly iQ+ Card with 3D Floating Probe Graphic -->
+                <div id="probeCardButterfly" class="probe-device-card selected" data-probe="butterfly">
+                  <div class="probe-3d-stage">
+                    <div class="probe-3d-ring"></div>
+                    <img src="assets/probe_butterfly_iq_3d.png" alt="Butterfly iQ+ Probe" class="probe-3d-img probe-float-a" />
+                  </div>
+                  <div class="probe-device-meta">
+                    <div class="probe-device-name">Butterfly iQ+</div>
+                    <div class="probe-device-spec">Whole-Body Ultrasound &bull; USB-C</div>
+                  </div>
+                  <button type="button" class="btn-probe-connect" data-connect="butterfly">Connect</button>
+                </div>
+
+                <!-- Philips Lumify Card with 3D Floating Probe Graphic -->
+                <div id="probeCardLumify" class="probe-device-card" data-probe="lumify">
+                  <div class="probe-3d-stage">
+                    <div class="probe-3d-ring"></div>
+                    <img src="assets/scanner_philips_lumify.png" alt="Philips Lumify Probe" class="probe-3d-img probe-float-b" />
+                  </div>
+                  <div class="probe-device-meta">
+                    <div class="probe-device-name">Philips Lumify</div>
+                    <div class="probe-device-spec">L12-4 Linear / Pediatric &bull; USB-C</div>
+                  </div>
+                  <button type="button" class="btn-probe-connect" data-connect="lumify">Connect</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Pill: Mobile Camera (Demo) | Hardware Probe -->
+        <div class="scanner-source-switcher">
+          <button id="btnSourceCamera" class="source-tab-btn active" type="button">Mobile Camera (Demo)</button>
+          <button id="btnSourceProbe" class="source-tab-btn" type="button">Hardware Probe</button>
+        </div>
+
+        <!-- Live Optical Readouts Grid -->
+        <div class="optical-readouts-section">
+          <div class="optical-readouts-title">LIVE OPTICAL READOUTS</div>
+          <div id="opticalReadoutsGrid" class="optical-readouts-grid">
+            <div class="readout-row">
+              <span class="readout-key">HB_EST:</span>
+              <span id="roVal1" class="readout-val val-critical">6.4 g/dL [CRITICAL LOW]</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">OPTICAL_RR:</span>
+              <span id="roVal2" class="readout-val">58.2 br/min</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">ERYTHEMA_IDX:</span>
+              <span id="roVal3" class="readout-val">0.14 (PALLOR+)</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">CAL_LUM:</span>
+              <span id="roVal4" class="readout-val">5600K &bull; CONF: 96.2%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Audio & Text Response Box (Regional Language + English Translation) -->
+        <div class="sec02-agent-box">
+          <div class="sec02-agent-header">
+            <span>AGENT AUDIO &amp; TEXT RESPONSE</span>
+            <button id="btnReplayScanVoice" class="sec02-replay-btn" title="Replay Scan Audio Response">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Speak</span>
+            </button>
+          </div>
+          <canvas id="miniAgentWaveCanvas" class="mini-agent-wave" width="520" height="44"></canvas>
+          <div id="sec02AgentNative" class="sec02-agent-native">
+            സ്കാൻ പൂർത്തിയായി: താഴത്തെ കൺപോളയിൽ വിളർച്ചയും ഉയർന്ന ശ്വാസനിരക്കും കണ്ടെത്തി. വൈറ്റലുകൾ പ്ലോട്ട് ചെയ്യുന്നു.
+          </div>
+          <div id="sec02AgentEnglish" class="sec02-agent-english">
+            EN: Scan complete: Pallor &amp; elevated respiratory rate detected. Plotting vitals.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: 02 / COMBINED PEDIATRIC VITALS (X-Y) / WHO MUAC / RISK RANKING -->
+      <div class="sec02-col-right">
+        <div class="sec02-panel-header">
+          <span>02 / COMBINED PEDIATRIC VITALS (X-Y)</span>
+          <span id="sec02ActiveModelTag" class="sec02-header-tag">LIVE MULTI-VITAL TELEMETRY</span>
+        </div>
+
+        <!-- 3-Tab Segmented Switcher -->
+        <div class="vitals-tab-bar" role="tablist">
+          <button id="tabBtnVitals" class="vitals-tab-btn active" data-vtab="vitals" role="tab" aria-selected="true">
+            LIVE VITALS (X-Y)
+          </button>
+          <button id="tabBtnMuac" class="vitals-tab-btn" data-vtab="muac" role="tab" aria-selected="false">
+            WHO GROWTH / MUAC CURVE
+          </button>
+          <button id="tabBtnRisk" class="vitals-tab-btn" data-vtab="risk" role="tab" aria-selected="false">
+            DISEASE RISK RANKING
+          </button>
+        </div>
+
+        <!-- TAB 1: LIVE VITALS (X-Y) — 6 Live-Varying Pediatric Vitals -->
+        <div id="vtabPaneVitals" class="vtab-pane active">
+          <div class="vital-filter-pills">
+            <button class="vfilter-pill active" data-vital="all">All Normalized</button>
+            <button class="vfilter-pill" data-vital="rr">RR <span id="pillValRR">58/m</span></button>
+            <button class="vfilter-pill" data-vital="hr">HR <span id="pillValHR">152</span></button>
+            <button class="vfilter-pill" data-vital="spo2">SpO2 <span id="pillValSpO2">91%</span></button>
+            <button class="vfilter-pill" data-vital="temp">Temp <span id="pillValTemp">39.1°C</span></button>
+            <button class="vfilter-pill" data-vital="hb">Hb <span id="pillValHb">6.4 g/dL</span></button>
+            <button class="vfilter-pill" data-vital="bp">BP <span id="pillValBP">86/54</span></button>
+          </div>
+
+          <div class="graph-canvas-wrapper">
+            <canvas id="liveVitalsCanvas" width="960" height="440"></canvas>
+            <!-- Floating Live Data Callout Box -->
+            <div class="graph-floating-tooltip" id="vitalsLiveTooltip">
+              <div class="tooltip-head" id="tooltipPatientHead">LIVE DATA &bull; 11 MO MALE</div>
+              <div class="tooltip-line">&bull; RR: <strong id="ttRR">58/min (CRITICAL)</strong></div>
+              <div class="tooltip-line">&bull; HR: <strong id="ttHR">152 bpm (ELEVATED)</strong></div>
+              <div class="tooltip-line">&bull; SpO2: <strong id="ttSpO2">91% (HYPOXIA RISK)</strong></div>
+              <div class="tooltip-line">&bull; Temp: <strong id="ttTemp">39.1°C (FEVER)</strong></div>
+              <div class="tooltip-line">&bull; Hb: <strong id="ttHb">6.4 g/dL (SEVERE)</strong> &bull; BP: <strong id="ttBP">86/54</strong></div>
+            </div>
+          </div>
+
+          <div class="sec02-graph-footer">
+            <span>&#10022; LIVE TELEMETRY STREAMING &bull; 50 Hz SAMPLING &bull; ABDM FHIR RECORD READY</span>
+          </div>
+        </div>
+
+        <!-- TAB 2: WHO GROWTH / MUAC CURVE -->
+        <div id="vtabPaneMuac" class="vtab-pane">
+          <div class="vital-filter-pills">
+            <button class="mfilter-pill active" data-metric="muac">MUAC (cm)</button>
+            <button class="mfilter-pill" data-metric="wfa">Weight-for-Age (kg)</button>
+            <button class="mfilter-pill" data-metric="hfa">Height-for-Age (cm)</button>
+            <select id="patientSexSelect" class="sec02-pill-select" aria-label="Patient Sex">
+              <option value="male" selected>Sex: Male</option>
+              <option value="female">Sex: Female</option>
+            </select>
+          </div>
+
+          <div class="graph-canvas-wrapper">
+            <canvas id="whoMuacCanvas" width="960" height="440"></canvas>
+          </div>
+
+          <div class="sec02-graph-footer">
+            <span id="muacFooterMeta">&#10022; WHO CHILD GROWTH STANDARDS (0-5 YRS) &bull; LIVE OPTICAL CV MUAC TRACKING &bull; ABDM FHIR RECORD READY</span>
+          </div>
+        </div>
+
+        <!-- TAB 3: DISEASE RISK RANKING (Bayesian IMNCI Differential Engine) -->
+        <div id="vtabPaneRisk" class="vtab-pane">
+          <div class="vital-filter-pills">
+            <span class="vfilter-pill active" style="cursor: default;">Bayesian IMNCI Model</span>
+            <span class="vfilter-pill" style="cursor: default;">All Signals Fused</span>
+            <span class="vfilter-pill" style="cursor: default;">Confidence: <strong id="riskConfidenceVal">94.8%</strong></span>
+          </div>
+
+          <div class="risk-ranking-board">
+            <div class="risk-scale-header">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+
+            <div class="risk-bars-container">
+              <!-- Escalation Threshold Vertical Line at 75% -->
+              <div class="risk-threshold-line">
+                <span class="risk-threshold-label">ESCALATION THRESHOLD (75%)</span>
+              </div>
+
+              <div id="riskRowsMount" class="risk-rows-mount">
+                <!-- Dynamically rendered & live-updating Bayesian disease bars -->
+              </div>
+            </div>
+          </div>
+
+          <div class="sec02-risk-footer">
+            <span>BAYESIAN DIFFERENTIAL ENGINE &bull; MULTIMODAL FUSION LIVE</span>
+            <a href="terminal.html?mode=triage" class="btn-trigger-108">
+              Trigger 108 &amp; FHIR Referral &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Attribution Footer Strip -->
+    <div class="sec02-bottom-bar">
+      <span>EKALAVYA LIVE COCKPIT SECTION 02 &bull; POWERED BY WISPR FLOW &bull; ABDM FHIR R4 NATIVE &bull; OFFLINE EDGE TRIAGE</span>
+    </div>
+  </section>
+
   <script src="cockpit.js"></script>
+  <script src="cockpit_vitals.js"></script>
 </body>
 </html>
