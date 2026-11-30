@@ -237,6 +237,18 @@
         en: c.en_doc,
       })),
     },
+    en: {
+      code: "en",
+      bcp47: "en-IN",
+      label: "ENGLISH (CLINICAL)",
+      placeholder: "Speak into mic or dictate clinical symptoms directly in English...",
+      quickSamples: CLINICAL_CYCLES.map((c) => ({
+        cycle: c.cycle,
+        label: `Cycle ${String(c.cycle).padStart(2, "0")}/15 (EN)`,
+        text: c.en_doc,
+        en: c.en_doc,
+      })),
+    },
   };
 
   // =========================================================================
@@ -370,6 +382,8 @@
   const dom = {
     langBtnMl: document.getElementById("langBtnMl"),
     langBtnHi: document.getElementById("langBtnHi"),
+    langBtnEn: document.getElementById("langBtnEn"),
+    langDropdown: document.getElementById("cockpitLangDropdown"),
     navLiveStatusPill: document.getElementById("navLiveStatusPill"),
     navLiveStatusText: document.getElementById("navLiveStatusText"),
     cycleTelemetryText: document.getElementById("cycleTelemetryText"),
@@ -725,7 +739,7 @@
       language: lang,
     };
 
-    const directiveNative = isMl ? protocol.ml_agent : protocol.hi_agent;
+    const directiveNative = lang === "ml" ? protocol.ml_agent : lang === "hi" ? protocol.hi_agent : protocol.en_agent;
     const directiveEn = protocol.en_agent;
     const taskTags = protocol.task_tags || [];
     const scannerAction = protocol.scanner_action || null;
@@ -946,7 +960,7 @@
     const btnLoad = document.createElement("button");
     btnLoad.type = "button";
     btnLoad.className = "quick-sample-chip";
-    btnLoad.textContent = `Load Cycle ${padNum}/${TOTAL_CYCLES} Statement (${state.lang === "ml" ? "ML" : "HI"})`;
+    btnLoad.textContent = `Load Cycle ${padNum}/${TOTAL_CYCLES} Statement (${state.lang.toUpperCase()})`;
     btnLoad.addEventListener("click", () => {
       if (state.phase === "agent") {
         transitionFromAgentToNextIntakeCycle();
@@ -997,6 +1011,7 @@
           state.pendingAgentEntry = null;
         }
         const isMl = state.lang === "ml";
+        const isHi = state.lang === "hi";
         for (let c = state.cycleNumber; c < TOTAL_CYCLES; c++) {
           const p = CLINICAL_CYCLES[c - 1];
           const cp = String(c).padStart(2, "0");
@@ -1006,7 +1021,7 @@
             stage_label: `CYCLE ${cp}: PHYSICIAN STATEMENT`,
             status_text: "Detected · Logged",
             speaker_prefix: "Physician / Nurse",
-            text_native: isMl ? p.ml_doc : p.hi_doc,
+            text_native: isMl ? p.ml_doc : isHi ? p.hi_doc : p.en_doc,
             text_en: p.en_doc,
             clinical_tags: p.tags,
             language: state.lang,
@@ -1017,7 +1032,7 @@
             stage_label: `CYCLE ${cp}: AGENT RESPONSE`,
             status_text: "Completed · Guided",
             speaker_prefix: "Ekalavya Agent",
-            text_native: isMl ? p.ml_agent : p.hi_agent,
+            text_native: isMl ? p.ml_agent : isHi ? p.hi_agent : p.en_agent,
             text_en: p.en_agent,
             task_tags: p.task_tags,
             scanner_action: p.scanner_action,
@@ -1051,9 +1066,11 @@
         dom.primaryVernacularText.textContent =
           state.lang === "ml"
             ? "മൈക്കിൽ സംസാരിച്ചു തുടങ്ങുക (Waiting for Practitioner Voice Intake...)"
-            : "माइक में बोलना शुरू करें (Waiting for Practitioner Voice Intake...)";
+            : state.lang === "hi"
+            ? "माइक में बोलना शुरू करें (Waiting for Practitioner Voice Intake...)"
+            : "Speak into microphone (Waiting for Practitioner Voice Intake...)";
         dom.englishClinicalSubtext.textContent =
-          `Cycle ${padCycle} of ${TOTAL_CYCLES}: Speak patient symptoms in ${state.lang === "ml" ? "Malayalam" : "Hindi"} or select a clinical prompt below.`;
+          `Cycle ${padCycle} of ${TOTAL_CYCLES}: Speak patient symptoms in ${state.lang === "ml" ? "Malayalam" : state.lang === "hi" ? "Hindi" : "English"} or select a clinical prompt below.`;
       }
       dom.asrTelemetryCaption.innerHTML =
         `&lt;300MS WISPR FLOW INDIC ASR &bull; CONFIDENCE: ${state.confidence.toFixed(1)}%`;
@@ -1137,8 +1154,13 @@
     // Language active pills
     dom.langBtnMl.classList.toggle("active", state.lang === "ml");
     dom.langBtnHi.classList.toggle("active", state.lang === "hi");
+    if (dom.langBtnEn) dom.langBtnEn.classList.toggle("active", state.lang === "en");
     dom.langBtnMl.setAttribute("aria-selected", state.lang === "ml" ? "true" : "false");
     dom.langBtnHi.setAttribute("aria-selected", state.lang === "hi" ? "true" : "false");
+    if (dom.langBtnEn) dom.langBtnEn.setAttribute("aria-selected", state.lang === "en" ? "true" : "false");
+    if (dom.langDropdown && ["ml", "hi", "en"].includes(dom.langDropdown.value)) {
+      dom.langDropdown.value = state.lang;
+    }
     dom.wisprDictationInput.placeholder = LANG_CONFIG[state.lang].placeholder;
 
     // Top Nav Status Pill
@@ -1237,6 +1259,17 @@
 
   dom.langBtnMl.addEventListener("click", () => switchLanguage("ml"));
   dom.langBtnHi.addEventListener("click", () => switchLanguage("hi"));
+  if (dom.langBtnEn) dom.langBtnEn.addEventListener("click", () => switchLanguage("en"));
+
+  // Populate 22 Official Indian Languages + English dropdown
+  if (dom.langDropdown && window.EkalavyaVoice) {
+    window.EkalavyaVoice.populateLanguageSelect(dom.langDropdown, state.lang);
+    dom.langDropdown.addEventListener("change", (e) => {
+      const normalized = window.EkalavyaVoice.normalizeSupportedLang(e.target.value);
+      switchLanguage(normalized);
+      dom.langDropdown.value = e.target.value;
+    });
+  }
 
   // Voice Pace Selector (Slow / Medium / Fast)
   document.querySelectorAll(".voice-pace-btn").forEach((btn) => {

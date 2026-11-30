@@ -213,12 +213,73 @@
     }
   }
 
+  // All 22 Eighth Schedule Official Languages of India + English
+  const INDIAN_LANGUAGES = [
+    { code: "ml", label: "മലയാളം — Malayalam", active: true },
+    { code: "hi", label: "हिन्दी — Hindi", active: true },
+    { code: "en", label: "English (Clinical)", active: true },
+    { code: "as", label: "অসমীয়া — Assamese" },
+    { code: "bn", label: "বাংলা — Bengali" },
+    { code: "brx", label: "बड़ो — Bodo" },
+    { code: "doi", label: "डोगरी — Dogri" },
+    { code: "gu", label: "ગુજરાતી — Gujarati" },
+    { code: "kn", label: "ಕನ್ನಡ — Kannada" },
+    { code: "ks", label: "کٲشُر — Kashmiri" },
+    { code: "kok", label: "कोंकणी — Konkani" },
+    { code: "mai", label: "मैथिली — Maithili" },
+    { code: "mni", label: "মৈতৈলোন্ — Manipuri" },
+    { code: "mr", label: "मराठी — Marathi" },
+    { code: "ne", label: "नेपाली — Nepali" },
+    { code: "or", label: "ଓଡ଼ିଆ — Odia" },
+    { code: "pa", label: "ਪੰਜਾਬੀ — Punjabi" },
+    { code: "sa", label: "संस्कृतम् — Sanskrit" },
+    { code: "sat", label: "ᱥᱟᱱᱛᱟᱲᱤ — Santali" },
+    { code: "sd", label: "सिंधी — Sindhi" },
+    { code: "ta", label: "தமிழ் — Tamil" },
+    { code: "te", label: "తెలుగు — Telugu" },
+    { code: "ur", label: "اردو — Urdu" },
+  ];
+
+  function populateLanguageSelect(selectEl, defaultCode) {
+    if (!selectEl) return;
+    selectEl.innerHTML = "";
+
+    const primaryGroup = document.createElement("optgroup");
+    primaryGroup.label = "Active Voice Languages";
+    INDIAN_LANGUAGES.slice(0, 3).forEach((l) => {
+      const opt = document.createElement("option");
+      opt.value = l.code;
+      opt.textContent = l.label;
+      if (l.code === defaultCode) opt.selected = true;
+      primaryGroup.appendChild(opt);
+    });
+    selectEl.appendChild(primaryGroup);
+
+    const indicGroup = document.createElement("optgroup");
+    indicGroup.label = "All 22 Official Indian Languages (Indic ASR)";
+    INDIAN_LANGUAGES.slice(3).forEach((l) => {
+      const opt = document.createElement("option");
+      opt.value = l.code;
+      opt.textContent = l.label;
+      if (l.code === defaultCode) opt.selected = true;
+      indicGroup.appendChild(opt);
+    });
+    selectEl.appendChild(indicGroup);
+  }
+
+  function normalizeSupportedLang(code) {
+    if (code === "ml" || code === "hi" || code === "en") return code;
+    return "en";
+  }
+
   window.EkalavyaVoice = {
     speak,
     stop,
     setPace,
     getPace,
     getPaceRate,
+    populateLanguageSelect,
+    normalizeSupportedLang,
     togglePersistentFullscreen,
   };
 })();

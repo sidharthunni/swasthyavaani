@@ -240,16 +240,18 @@
 
     el.agentMsg.textContent = "Reading NMC / ABDM HPR barcode and performing biometric OCR match...";
 
-    // Animate live latency counter 0.00s -> 1.84s over 1840ms
+    // Animate live optical scan & registry verification over 5.00s (5000ms)
     const startTs = performance.now();
-    const durationMs = 1840;
+    const durationMs = 5000;
 
     function tickTimer(now) {
       const elapsed = Math.min(durationMs, now - startTs);
       const secs = (elapsed / 1000).toFixed(2);
-      el.latencyHeader.textContent = `${secs}s`;
+      const remaining = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
+      el.latencyHeader.textContent = `${secs}s / 5.0s`;
+      el.btnSimulateScan.textContent = `Scanning ID (${remaining}s)...`;
 
-      if (elapsed >= 750 && !el.step01.classList.contains("is-done")) {
+      if (elapsed >= 2200 && !el.step01.classList.contains("is-done")) {
         el.step01.className = "stepper-step is-done";
         el.step01.textContent = "01. OPTICAL ID SCAN (COMPLETE)";
         el.step02.className = "stepper-step is-active";
@@ -277,7 +279,7 @@
     el.navAuthText.textContent = "HPR Verified";
     el.statusDot.className = "gate-status-dot verified";
     el.statusText.textContent = "ID LOCKED · OPTICAL OCR & BARCODE VERIFIED";
-    el.latencyHeader.textContent = "1.84s";
+    el.latencyHeader.textContent = "5.00s";
     el.btnSimulateScan.disabled = false;
     el.btnSimulateScan.textContent = "Re-Scan ID Badge";
 
@@ -289,7 +291,7 @@
     setMeta(el.gmOcr, prof.ocrMatch, "teal");
     setMeta(el.gmRetry, "0", "");
     setMeta(el.gmLink, "ABDM_HPR_GATEWAY", "");
-    setMeta(el.gmVerifyTime, "1.84s", "teal");
+    setMeta(el.gmVerifyTime, "5.00s", "teal");
     setMeta(el.gmSecurity, "ENCRYPTED_JWT", "");
     setMeta(el.gmTrust, "HIGH", "teal");
     setMeta(el.gmStamp, prof.stamp, "");
@@ -299,7 +301,7 @@
     el.step01.className = "stepper-step is-done";
     el.step01.textContent = "01. OPTICAL ID SCAN (COMPLETE)";
     el.step02.className = "stepper-step is-done";
-    el.step02.textContent = "02. REGISTRY VERIFICATION (1.8s)";
+    el.step02.textContent = "02. REGISTRY VERIFICATION (5.0s)";
     el.step03.className = "stepper-step is-final-unlocked";
     el.step03.textContent = "03. CORE ACCESS UNLOCKED";
 
@@ -333,7 +335,8 @@
     }
 
     // 7. Agent Confirmation Text + Crisp Neural Voice Readout (Hindi / Malayalam / English)
-    const voiceLang = (el.gateVoiceLangSelect && el.gateVoiceLangSelect.value) || "hi";
+    const rawLang = (el.gateVoiceLangSelect && el.gateVoiceLangSelect.value) || "hi";
+    const voiceLang = window.EkalavyaVoice ? window.EkalavyaVoice.normalizeSupportedLang(rawLang) : "hi";
     const confirmMsgs = {
       hi: {
         spoken: "एबीडीएम एचपीआर रजिस्ट्री से आपकी पहचान सत्यापित हो गई है। लाइव कॉकपिट के सभी चार मॉड्यूल अनलॉक हो गए हैं।",
@@ -400,6 +403,15 @@
       } else {
         document.exitFullscreen().catch(() => {});
       }
+    });
+  }
+
+  // Populate all 22 official Indian languages + English in Gate 00 dropdown
+  if (el.gateVoiceLangSelect && window.EkalavyaVoice) {
+    window.EkalavyaVoice.populateLanguageSelect(el.gateVoiceLangSelect, "hi");
+    el.gateVoiceLangSelect.addEventListener("change", (e) => {
+      const normalized = window.EkalavyaVoice.normalizeSupportedLang(e.target.value);
+      if (window.EkalavyaStore) window.EkalavyaStore.save({ lang: normalized });
     });
   }
 

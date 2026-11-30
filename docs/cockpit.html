@@ -72,20 +72,24 @@
 
   <!-- Sub-Header Strip: 2-Language Switcher (Malayalam, Hindi) + Voice Pace + Cycle Telemetry -->
   <div class="cockpit-subheader">
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <div class="lang-switcher-group" role="tablist" aria-label="Clinical Language Selector">
         <button id="langBtnMl" class="lang-pill-btn active" data-lang="ml" role="tab" aria-selected="true">
-          മലയാളം (MALAYALAM)
+          മലയാളം
         </button>
         <button id="langBtnHi" class="lang-pill-btn" data-lang="hi" role="tab" aria-selected="false">
-          हिन्दी (HINDI)
+          हिन्दी
+        </button>
+        <button id="langBtnEn" class="lang-pill-btn" data-lang="en" role="tab" aria-selected="false">
+          ENGLISH
         </button>
       </div>
+      <select id="cockpitLangDropdown" class="sec02-pill-select" aria-label="22 Official Indian Languages" style="padding:5px 10px; font-size:11px; max-width:190px;"></select>
       <div class="lang-switcher-group" role="group" aria-label="Voice Pace Selector" style="gap:2px; padding:3px;">
         <span style="font-family:var(--font-mono); font-size:9.5px; color:#71717A; padding:0 6px; letter-spacing:0.08em;">PACE</span>
-        <button type="button" class="lang-pill-btn voice-pace-btn" data-pace="slow" style="padding:4px 10px; font-size:10.5px;">Slow</button>
-        <button type="button" class="lang-pill-btn voice-pace-btn active" data-pace="medium" style="padding:4px 10px; font-size:10.5px;">Medium</button>
-        <button type="button" class="lang-pill-btn voice-pace-btn" data-pace="fast" style="padding:4px 10px; font-size:10.5px;">Fast</button>
+        <button type="button" class="lang-pill-btn voice-pace-btn" data-pace="slow" style="padding:4px 9px; font-size:10.5px;">Slow</button>
+        <button type="button" class="lang-pill-btn voice-pace-btn active" data-pace="medium" style="padding:4px 9px; font-size:10.5px;">Medium</button>
+        <button type="button" class="lang-pill-btn voice-pace-btn" data-pace="fast" style="padding:4px 9px; font-size:10.5px;">Fast</button>
       </div>
     </div>
 

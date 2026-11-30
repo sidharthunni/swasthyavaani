@@ -838,6 +838,41 @@ body.voice-cockpit-body {
   animation: ekalavyaFloat3D 4.4s ease-in-out -2.6s infinite;
 }
 
+/* 3D Pop-Up Highlight when a hardware device is connected (rest stay floating in place) */
+.probe-device-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease, background 0.25s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.probe-device-card.selected {
+  transform: translateY(-7px) scale(1.06);
+  z-index: 6;
+  border-color: #2DD4BF !important;
+  background: radial-gradient(circle at 50% 30%, rgba(45, 212, 191, 0.16), rgba(8, 12, 14, 0.96)) !important;
+  box-shadow: 0 14px 30px rgba(45, 212, 191, 0.26), inset 0 0 16px rgba(45, 212, 191, 0.12);
+}
+
+@keyframes ekalavyaPopFloat3D {
+  0%, 100% {
+    transform: translateY(-6px) rotateY(-12deg) rotateX(5deg) scale(1.18);
+    filter: drop-shadow(0 16px 24px rgba(45, 212, 191, 0.48));
+  }
+  50% {
+    transform: translateY(-14px) rotateY(12deg) rotateX(-4deg) scale(1.24);
+    filter: drop-shadow(0 24px 32px rgba(45, 212, 191, 0.65));
+  }
+}
+
+.probe-device-card.selected .probe-3d-img {
+  animation: ekalavyaPopFloat3D 3.4s ease-in-out infinite !important;
+}
+
+.probe-device-card.selected .probe-3d-ring {
+  border-color: rgba(45, 212, 191, 0.75) !important;
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.35);
+}
+
 /* HUD Reticle Overlay */
 .scanner-hud-overlay {
   position: absolute;

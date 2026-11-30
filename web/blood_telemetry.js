@@ -423,14 +423,25 @@
   }
 
   function updateAgentSummaryText() {
-    const lang = shared.lang === "hi" ? "hi" : "ml";
-    el.agentNative.textContent = AGENT_SUMMARY[lang];
+    const lang = window.EkalavyaVoice ? window.EkalavyaVoice.normalizeSupportedLang(shared.lang || "hi") : "hi";
+    el.agentNative.textContent = AGENT_SUMMARY[lang] || AGENT_SUMMARY.en;
     el.agentEn.textContent = `EN: ${AGENT_SUMMARY.en}`;
   }
 
+  const btLangDropdown = document.getElementById("btLangDropdown");
+  if (btLangDropdown && window.EkalavyaVoice) {
+    const initLang = window.EkalavyaVoice.normalizeSupportedLang(shared.lang || "hi");
+    window.EkalavyaVoice.populateLanguageSelect(btLangDropdown, initLang);
+    btLangDropdown.addEventListener("change", (e) => {
+      shared.lang = window.EkalavyaVoice.normalizeSupportedLang(e.target.value);
+      store.save({ lang: shared.lang });
+      updateAgentSummaryText();
+    });
+  }
+
   async function speakSummary() {
-    const lang = shared.lang === "ml" ? "ml" : "hi";
-    const text = AGENT_SUMMARY[lang];
+    const lang = window.EkalavyaVoice ? window.EkalavyaVoice.normalizeSupportedLang(shared.lang || "hi") : "hi";
+    const text = AGENT_SUMMARY[lang] || AGENT_SUMMARY.en;
     if (window.EkalavyaVoice) {
       window.EkalavyaVoice.speak(text, lang, {
         rate: 1.16,
@@ -489,17 +500,20 @@
       el.rdtCaption.innerHTML = `${dev.toUpperCase()} SYNCED &bull; CLICK START 10S BLOOD ANALYSIS`;
       store.save({ blood: shared.blood });
 
-      // Crisp brisk Hindi confirmation when blood device connects
+      // Crisp brisk voice confirmation in active language (Hindi / Malayalam / English)
       if (window.EkalavyaVoice) {
-        window.EkalavyaVoice.speak(
-          `${dev} ब्लड एनालाइज़र जुड़ गया है। रक्त परीक्षण शुरू करने के लिए तैयार है।`,
-          "hi",
-          {
-            rate: 1.18,
-            onStart: () => { miniWaveActive = true; },
-            onEnd: () => { miniWaveActive = false; },
-          }
-        );
+        const lang = window.EkalavyaVoice.normalizeSupportedLang(shared.lang || "hi");
+        const connectText =
+          lang === "ml"
+            ? `${dev} ബ്ലഡ് അനലൈസർ കണക്ട് ചെയ്തു. 10 സെക്കൻഡ് രക്തപരിശോധനയ്ക്ക് തയ്യാറാണ്.`
+            : lang === "en"
+            ? `${dev} point-of-care blood analyzer connected. Ready to start 10-second blood analysis.`
+            : `${dev} ब्लड एनालाइज़र जुड़ गया है। 10 सेकंड रक्त परीक्षण शुरू करने के लिए तैयार है।`;
+        window.EkalavyaVoice.speak(connectText, lang, {
+          rate: 1.18,
+          onStart: () => { miniWaveActive = true; },
+          onEnd: () => { miniWaveActive = false; },
+        });
       }
       tickBloodTelemetry();
     });

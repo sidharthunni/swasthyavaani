@@ -158,14 +158,17 @@
   let currentSec02Audio = null;
 
   function getActiveLang() {
-    const mlBtn = document.getElementById("langBtnMl");
-    return mlBtn && mlBtn.classList.contains("active") ? "ml" : "hi";
+    const enBtn = document.getElementById("langBtnEn");
+    if (enBtn && enBtn.classList.contains("active")) return "en";
+    const hiBtn = document.getElementById("langBtnHi");
+    if (hiBtn && hiBtn.classList.contains("active")) return "hi";
+    return "ml";
   }
 
   function updateSection02AgentText(key, speakNow) {
     vState.lang = getActiveLang();
     const pack = SCAN_RESPONSES[key] || SCAN_RESPONSES.vitals;
-    const nativeText = vState.lang === "ml" ? pack.ml : pack.hi;
+    const nativeText = vState.lang === "ml" ? pack.ml : vState.lang === "hi" ? pack.hi : pack.en;
     el.sec02AgentNative.textContent = nativeText;
     el.sec02AgentEnglish.textContent = `EN: ${pack.en}`;
     if (speakNow) {
@@ -198,11 +201,15 @@
     window.speechSynthesis.speak(u);
   }
 
-  // Listen to Section 01 language toggles
+  // Listen to Section 01 language toggles (Malayalam, Hindi, English + 22-language dropdown)
   const langBtnMl = document.getElementById("langBtnMl");
   const langBtnHi = document.getElementById("langBtnHi");
+  const langBtnEn = document.getElementById("langBtnEn");
+  const cockpitLangDropdown = document.getElementById("cockpitLangDropdown");
   if (langBtnMl) langBtnMl.addEventListener("click", () => setTimeout(() => updateSection02AgentText(vState.activeTab, false), 30));
   if (langBtnHi) langBtnHi.addEventListener("click", () => setTimeout(() => updateSection02AgentText(vState.activeTab, false), 30));
+  if (langBtnEn) langBtnEn.addEventListener("click", () => setTimeout(() => updateSection02AgentText(vState.activeTab, false), 30));
+  if (cockpitLangDropdown) cockpitLangDropdown.addEventListener("change", () => setTimeout(() => updateSection02AgentText(vState.activeTab, false), 30));
 
   el.btnReplayScanVoice.addEventListener("click", () => {
     const lang = getActiveLang();
