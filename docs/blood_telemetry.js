@@ -429,11 +429,11 @@
   }
 
   async function speakSummary() {
-    const lang = shared.lang === "hi" ? "hi" : "ml";
+    const lang = shared.lang === "ml" ? "ml" : "hi";
     const text = AGENT_SUMMARY[lang];
     if (window.EkalavyaVoice) {
       window.EkalavyaVoice.speak(text, lang, {
-        rate: 0.86,
+        rate: 1.16,
         onStart: () => { miniWaveActive = true; },
         onEnd: () => { miniWaveActive = false; },
       });
@@ -456,29 +456,51 @@
 
   const btnStartBloodTest = document.getElementById("btnStartBloodTest");
   const btTestCountdown = document.getElementById("btTestCountdown");
+  const btActiveDeviceStage = document.getElementById("btActiveDeviceStage");
+  const btActiveDeviceImg = document.getElementById("btActiveDeviceImg");
+  const btActiveLaser = document.getElementById("btActiveLaser");
 
   document.querySelectorAll(".bt-hw-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const dev = btn.dataset.btdev;
+      const imgSrc = btn.dataset.img;
       connectedBloodDevice = dev;
       shared.blood.sensorConnected = true;
 
       document.querySelectorAll(".bt-hw-btn").forEach((b) => {
         const active = b.dataset.btdev === dev;
-        b.style.borderColor = active ? "#2DD4BF" : "#27272A";
-        b.style.background = active ? "rgba(45,212,191,0.12)" : "#09090B";
+        b.classList.toggle("is-connected", active);
         const st = b.querySelector(".bt-hw-state");
         if (st) {
           st.textContent = active ? "CONNECTED" : "CONNECT";
-          st.style.color = active ? "#2DD4BF" : "#71717A";
         }
       });
+
+      // Bring the clicked 3D PoC Blood Machine smoothly into the Blood Sample Sensor Box!
+      if (btActiveDeviceStage && btActiveDeviceImg && imgSrc) {
+        btActiveDeviceImg.src = imgSrc;
+        btActiveDeviceImg.alt = dev;
+        btActiveDeviceStage.classList.add("visible");
+      }
 
       el.sensorSwitch.classList.remove("off");
       el.sensorDot.classList.remove("disconnected");
       el.sensorText.innerHTML = `CONNECTED (${dev.toUpperCase()}) &bull; BLOOD SAMPLE INSERTED`;
-      el.rdtCaption.innerHTML = `${dev.toUpperCase()} READY &bull; CLICK START 10S BLOOD ANALYSIS`;
+      el.rdtCaption.innerHTML = `${dev.toUpperCase()} SYNCED &bull; CLICK START 10S BLOOD ANALYSIS`;
       store.save({ blood: shared.blood });
+
+      // Crisp brisk Hindi confirmation when blood device connects
+      if (window.EkalavyaVoice) {
+        window.EkalavyaVoice.speak(
+          `${dev} ब्लड एनालाइज़र जुड़ गया है। रक्त परीक्षण शुरू करने के लिए तैयार है।`,
+          "hi",
+          {
+            rate: 1.18,
+            onStart: () => { miniWaveActive = true; },
+            onEnd: () => { miniWaveActive = false; },
+          }
+        );
+      }
       tickBloodTelemetry();
     });
   });
@@ -486,7 +508,6 @@
   function start10sBloodTest() {
     if (isBloodTesting10s) return;
     if (!connectedBloodDevice) {
-      // Auto-select Molbio Truenat if user clicks Start directly, or show prompt
       const firstBtn = document.querySelector('.bt-hw-btn[data-btdev="Molbio Truenat"]');
       if (firstBtn) firstBtn.click();
     }
@@ -496,12 +517,14 @@
     const startMs = performance.now();
     const totalMs = 10000;
 
+    if (btActiveLaser) btActiveLaser.classList.add("scanning");
+
     if (btnStartBloodTest) {
       btnStartBloodTest.disabled = true;
       btnStartBloodTest.textContent = `Testing on ${connectedBloodDevice} (10.0s)...`;
     }
     el.sensorText.innerHTML = `TESTING ON ${connectedBloodDevice.toUpperCase()} &bull; LIVE ASSAY RUNNING`;
-    el.rdtCaption.innerHTML = `ANALYZING BLOOD SAMPLE ON ${connectedBloodDevice.toUpperCase()}<br />PHOTO-COLORIMETRIC TELEMETRY ACTIVE`;
+    el.rdtCaption.innerHTML = `ANALYZING BLOOD SAMPLE ON ${connectedBloodDevice.toUpperCase()}<br />LIVE BIOMARKER STREAM ACTIVE`;
 
     if (btFastTimer) clearInterval(btFastTimer);
     btFastTimer = setInterval(tickBloodTelemetry, 300);
@@ -524,6 +547,7 @@
         btScanTimer = null;
         btFastTimer = null;
         isBloodTesting10s = false;
+        if (btActiveLaser) btActiveLaser.classList.remove("scanning");
 
         if (btnStartBloodTest) {
           btnStartBloodTest.disabled = false;

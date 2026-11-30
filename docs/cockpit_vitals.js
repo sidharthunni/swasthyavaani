@@ -176,7 +176,7 @@
   async function speakSection02Audio(text, lang) {
     if (window.EkalavyaVoice) {
       window.EkalavyaVoice.speak(text, lang, {
-        rate: 0.86,
+        rate: 1.16,
         onStart: () => { vState.miniWaveActive = true; },
         onEnd: () => { vState.miniWaveActive = false; },
       });

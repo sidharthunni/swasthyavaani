@@ -352,7 +352,7 @@
     el.agentMsg.textContent = chosen.display;
     if (window.EkalavyaVoice) {
       window.EkalavyaVoice.speak(chosen.spoken, voiceLang, {
-        rate: 0.88,
+        rate: 1.16,
         onStart: () => { authState.waveActive = true; },
         onEnd: () => { authState.waveActive = false; },
       });

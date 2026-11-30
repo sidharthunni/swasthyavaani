@@ -9,6 +9,25 @@
   let currentAudio = null;
   let activePlayToken = 0;
 
+  const PACE_MAP = {
+    slow: 0.95,
+    medium: 1.12,
+    fast: 1.28,
+  };
+  let currentPace = "medium";
+
+  function setPace(level) {
+    if (PACE_MAP[level]) currentPace = level;
+  }
+
+  function getPace() {
+    return currentPace;
+  }
+
+  function getPaceRate() {
+    return PACE_MAP[currentPace] || 1.12;
+  }
+
   function splitIntoChunks(text, maxLen) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     if (!clean) return [];
@@ -62,7 +81,7 @@
   function playGoogleNeuralChunk(chunk, langCode, playbackRate) {
     return new Promise((resolve, reject) => {
       const tl = langCode === "ml" ? "ml" : langCode === "hi" ? "hi" : "en";
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.85&q=${encodeURIComponent(chunk)}`;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunk)}`;
       const audio = new Audio(url);
       audio.playbackRate = playbackRate;
       currentAudio = audio;
@@ -121,7 +140,7 @@
   async function speak(text, langCode, opts) {
     stop();
     const myToken = activePlayToken;
-    const rate = (opts && opts.rate) || 0.88;
+    const rate = (opts && opts.rate) || getPaceRate();
     const onStart = opts && opts.onStart;
     const onEnd = opts && opts.onEnd;
 
@@ -197,6 +216,9 @@
   window.EkalavyaVoice = {
     speak,
     stop,
+    setPace,
+    getPace,
+    getPaceRate,
     togglePersistentFullscreen,
   };
 })();

@@ -650,7 +650,7 @@
 
     if (window.EkalavyaVoice) {
       window.EkalavyaVoice.speak(textNative, langCode, {
-        rate: 0.86,
+        rate: window.EkalavyaVoice.getPaceRate(),
         onStart: () => {
           state.isAgentSpeaking = true;
           updateUI();
@@ -1237,6 +1237,17 @@
 
   dom.langBtnMl.addEventListener("click", () => switchLanguage("ml"));
   dom.langBtnHi.addEventListener("click", () => switchLanguage("hi"));
+
+  // Voice Pace Selector (Slow / Medium / Fast)
+  document.querySelectorAll(".voice-pace-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pace = btn.dataset.pace;
+      if (window.EkalavyaVoice) window.EkalavyaVoice.setPace(pace);
+      document.querySelectorAll(".voice-pace-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.pace === pace);
+      });
+    });
+  });
 
   // Orb Center Click: Toggle live mic in Intake mode, or replay/pause audio in Agent mode
   dom.orbCenterBtn.addEventListener("click", () => {
