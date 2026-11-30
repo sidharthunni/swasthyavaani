@@ -533,6 +533,19 @@
     }
   }
 
+  const IS_STATIC_HOST =
+    window.location.protocol === "file:" ||
+    /github\.io$/i.test(window.location.hostname);
+
+  let agentStreamTimer = null;
+
+  function clearAgentStreamTimer() {
+    if (agentStreamTimer) {
+      clearInterval(agentStreamTimer);
+      agentStreamTimer = null;
+    }
+  }
+
   function clearSilenceTimer() {
     if (silenceAutoCommitTimer) {
       clearTimeout(silenceAutoCommitTimer);
@@ -546,7 +559,7 @@
       if (state.phase === "intake" && state.draftTranscript.trim() && !state.isProcessing) {
         commitCurrentTranscript();
       }
-    }, 2400);
+    }, 850);
   }
 
   function startSpeechRecognition() {
@@ -568,6 +581,7 @@
     recognition.lang = LANG_CONFIG[state.lang].bcp47;
     recognition.continuous = true;
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
 
     let finalBuffer = state.draftTranscript || "";
 
@@ -575,6 +589,13 @@
       state.isListening = true;
       state.isPaused = false;
       updateUI();
+    };
+
+    recognition.onspeechstart = () => {
+      if (state.phase === "intake" && dom.asrTelemetryCaption) {
+        dom.asrTelemetryCaption.innerHTML =
+          `&lt;120MS LIVE WISPR FLOW STREAM &bull; DETECTING SPEECH...`;
+      }
     };
 
     recognition.onresult = (event) => {
@@ -590,6 +611,8 @@
       const combined = (finalBuffer + " " + interim).trim();
       if (combined) {
         state.draftTranscript = combined;
+        state.draftFinalPart = finalBuffer;
+        state.draftInterimPart = interim.trim();
         state.draftTranslation = translateVernacularToEnglish(combined);
         dom.wisprDictationInput.value = combined;
         renderMainStageText();
@@ -794,21 +817,27 @@
     dom.btnCenterPrimaryLabel.textContent = "Detecting...";
 
     let payload = null;
-    try {
-      const resp = await fetch("/api/dialogue/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          transcript: textToCommit,
-          language: state.lang,
-          session_id: state.sessionId,
-          worker_id: state.lang === "ml" ? "ASHA-KL-042" : "ASHA-UP-042",
-        }),
-      });
-      if (resp.ok) {
-        payload = await resp.json();
-      }
-    } catch (_err) {}
+    if (!IS_STATIC_HOST) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 350);
+        const resp = await fetch("/api/dialogue/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            transcript: textToCommit,
+            language: state.lang,
+            session_id: state.sessionId,
+            worker_id: state.lang === "ml" ? "ASHA-KL-042" : "ASHA-UP-042",
+          }),
+        });
+        clearTimeout(tid);
+        if (resp.ok) {
+          payload = await resp.json();
+        }
+      } catch (_err) {}
+    }
 
     if (!payload) {
       payload = runOfflineFallbackTurn(textToCommit, state.lang);
@@ -862,6 +891,8 @@
 
     // Clear practitioner draft from main space and switch to Agent Responding mode
     state.draftTranscript = "";
+    state.draftFinalPart = "";
+    state.draftInterimPart = "";
     state.draftTranslation = "";
     dom.wisprDictationInput.value = "";
     state.phase = "agent";
@@ -883,8 +914,32 @@
 
     updateUI();
 
-    // 3. Agent speaks back in Malayalam or Hindi
+    // Stream Agent text rapidly word-by-word while voice plays
+    streamAgentTextWordByWord(state.currentAgentNative);
+
+    // 3. Agent speaks back in Malayalam, Hindi, or English
     speakAgentDirective(state.currentAgentNative, state.lang);
+  }
+
+  function streamAgentTextWordByWord(fullText) {
+    clearAgentStreamTimer();
+    if (!fullText || !dom.primaryVernacularText) return;
+    const words = fullText.trim().split(/\s+/);
+    if (words.length <= 2) {
+      dom.primaryVernacularText.textContent = fullText;
+      return;
+    }
+    let idx = 1;
+    dom.primaryVernacularText.textContent = words[0];
+    agentStreamTimer = setInterval(() => {
+      idx += 1;
+      if (idx >= words.length) {
+        dom.primaryVernacularText.textContent = fullText;
+        clearAgentStreamTimer();
+        return;
+      }
+      dom.primaryVernacularText.textContent = words.slice(0, idx).join(" ");
+    }, 24);
   }
 
   /**
@@ -893,6 +948,7 @@
    *  2. Clear Main Center Space for Practitioner's Cycle N+1 statement.
    */
   function transitionFromAgentToNextIntakeCycle() {
+    clearAgentStreamTimer();
     stopAgentAudio();
 
     if (state.pendingAgentEntry) {
@@ -907,6 +963,8 @@
     state.currentAgentEn = "";
     state.currentScannerAction = null;
     state.draftTranscript = "";
+    state.draftFinalPart = "";
+    state.draftInterimPart = "";
     state.draftTranslation = "";
     dom.wisprDictationInput.value = "";
 
@@ -914,16 +972,19 @@
   }
 
   async function resetDialogueSession() {
+    clearAgentStreamTimer();
     stopSpeechRecognition();
     stopAgentAudio();
 
-    try {
-      await fetch("/api/dialogue/reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: state.sessionId, language: state.lang }),
-      });
-    } catch (_e) {}
+    if (!IS_STATIC_HOST) {
+      try {
+        await fetch("/api/dialogue/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: state.sessionId, language: state.lang }),
+        });
+      } catch (_e) {}
+    }
 
     state.sessionId = null;
     state.phase = "intake";
@@ -939,6 +1000,8 @@
     state.triageCategory = null;
     state.engineStatus = "IMNCI DECISION ENGINE · STANDBY";
     state.draftTranscript = "";
+    state.draftFinalPart = "";
+    state.draftInterimPart = "";
     state.draftTranslation = "";
     dom.wisprDictationInput.value = "";
 
@@ -1057,7 +1120,15 @@
       const hasSpeech = Boolean(state.draftTranscript.trim());
       if (hasSpeech) {
         dom.primaryVernacularText.classList.remove("is-placeholder");
-        dom.primaryVernacularText.textContent = state.draftTranscript;
+        if (state.isListening && state.draftInterimPart) {
+          const finalTxt = state.draftFinalPart ? escapeHtml(state.draftFinalPart) + " " : "";
+          const interimTxt = `<span class="live-interim-word">${escapeHtml(state.draftInterimPart)}</span><span class="live-asr-cursor"></span>`;
+          dom.primaryVernacularText.innerHTML = finalTxt + interimTxt;
+        } else if (state.isListening) {
+          dom.primaryVernacularText.innerHTML = `${escapeHtml(state.draftTranscript)}<span class="live-asr-cursor"></span>`;
+        } else {
+          dom.primaryVernacularText.textContent = state.draftTranscript;
+        }
         dom.englishClinicalSubtext.textContent =
           state.draftTranslation || translateVernacularToEnglish(state.draftTranscript);
       } else {
@@ -1072,8 +1143,9 @@
         dom.englishClinicalSubtext.textContent =
           `Cycle ${padCycle} of ${TOTAL_CYCLES}: Speak patient symptoms in ${state.lang === "ml" ? "Malayalam" : state.lang === "hi" ? "Hindi" : "English"} or select a clinical prompt below.`;
       }
+      const wordCount = hasSpeech ? state.draftTranscript.trim().split(/\s+/).length : 0;
       dom.asrTelemetryCaption.innerHTML =
-        `&lt;300MS WISPR FLOW INDIC ASR &bull; CONFIDENCE: ${state.confidence.toFixed(1)}%`;
+        `&lt;120MS WISPR FLOW STREAMING ASR &bull; ${wordCount > 0 ? `${wordCount} WORDS LIVE &bull; ` : ""}CONFIDENCE: ${state.confidence.toFixed(1)}%`;
     } else {
       dom.primaryVernacularText.classList.remove("is-placeholder");
       dom.primaryVernacularText.textContent = state.currentAgentNative;

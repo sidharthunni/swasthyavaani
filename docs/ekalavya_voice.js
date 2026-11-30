@@ -146,34 +146,44 @@
 
     if (onStart) onStart();
 
-    // 1. Try local FastAPI /api/tts if running locally
-    try {
-      const resp = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language: langCode }),
-      });
-      if (resp.ok && myToken === activePlayToken) {
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        await new Promise((resolve, reject) => {
-          const audio = new Audio(url);
-          audio.playbackRate = rate;
-          currentAudio = audio;
-          audio.onended = () => {
-            URL.revokeObjectURL(url);
-            resolve();
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(url);
-            reject(new Error("Local TTS failed"));
-          };
-          audio.play().catch(reject);
+    // 1. Try local FastAPI /api/tts ONLY when not on static GitHub Pages / file://
+    const isStaticHost =
+      window.location.protocol === "file:" ||
+      /github\.io$/i.test(window.location.hostname);
+
+    if (!isStaticHost) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 350);
+        const resp = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({ text, language: langCode }),
         });
-        if (myToken === activePlayToken && onEnd) onEnd();
-        return;
-      }
-    } catch (_e) {}
+        clearTimeout(tid);
+        if (resp.ok && myToken === activePlayToken) {
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          await new Promise((resolve, reject) => {
+            const audio = new Audio(url);
+            audio.playbackRate = rate;
+            currentAudio = audio;
+            audio.onended = () => {
+              URL.revokeObjectURL(url);
+              resolve();
+            };
+            audio.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject(new Error("Local TTS failed"));
+            };
+            audio.play().catch(reject);
+          });
+          if (myToken === activePlayToken && onEnd) onEnd();
+          return;
+        }
+      } catch (_e) {}
+    }
 
     // 2. Primary: Chunked Google Neural TTS (slow, crisp, natural Malayalam / Hindi / English)
     const chunks = splitIntoChunks(text, 155);
