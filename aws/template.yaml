@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Ekalavya — Voice-Directed Pediatric Clinical AI & Hardware OS
+  AWS Free Tier Serverless Stack (ap-south-1 Mumbai) for Techfest IIT Bombay Campus to Cloud Hackathon.
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 256
+    Runtime: python3.11
+
+Resources:
+  EkalavyaTriageTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: EkalavyaTriageCases
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: case_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: case_id
+          KeyType: HASH
+
+  EkalavyaFhirBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  EkalavyaApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda_handler.lambda_handler
+      Environment:
+        Variables:
+          TRIAGE_TABLE: !Ref EkalavyaTriageTable
+          FHIR_BUCKET: !Ref EkalavyaFhirBucket
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EkalavyaTriageTable
+        - S3WritePolicy:
+            BucketName: !Ref EkalavyaFhirBucket
+      Events:
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            Path: /health
+            Method: GET
+        TriagePost:
+          Type: HttpApi
+          Properties:
+            Path: /triage
+            Method: POST
+        ReferralPost:
+          Type: HttpApi
+          Properties:
+            Path: /referral
+            Method: POST
+
+Outputs:
+  ApiEndpoint:
+    Description: "HTTP API Gateway endpoint URL for Ekalavya Lambda backend"
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  DynamoDBTable:
+    Description: "DynamoDB table storing pediatric triage records"
+    Value: !Ref EkalavyaTriageTable
+  FhirArchiveBucket:
+    Description: "Encrypted S3 bucket archiving ABDM FHIR R4 hospital referrals"
+    Value: !Ref EkalavyaFhirBucket

@@ -1,0 +1,12 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "Deploying Ekalavya Clinical AI & Hardware OS static frontend on AWS Amplify (ap-south-1)"
+  artifacts:
+    baseDirectory: docs
+    files:
+      - '**/*'
+  cache:
+    paths: []
