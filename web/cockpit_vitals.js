@@ -17,9 +17,16 @@
     patientAgeMo: 11,
     patientSex: "male",
     windowSec: 60,
-    scannerSource: "camera",   // "camera" | "probe"
+    scannerSource: "probe",    // "probe" | "camera"
     connectedProbe: null,      // null | "butterfly" | "lumify"
-    liveCamStream: null,
+    connectedDevices: {
+      butterfly: false,
+      lumify: false,
+      band: false,
+    },
+    isScanning10s: false,
+    scanCompleted: false,
+    scanPhaseTick: 0,
     lang: "ml",
     miniWaveActive: false,
 
@@ -77,6 +84,16 @@
       hi: "Philips Lumify L12-4 प्रोब जुड़ गया है। उच्च-रिज़ॉल्यूशन पीडियाट्रिक स्कैन टेलीमेट्री सक्रिय है।",
       en: "Philips Lumify L12-4 probe connected. High-resolution pediatric scan telemetry active.",
     },
+    probe_band: {
+      ml: "Omron / BPL ബൈസെപ് വൈറ്റൽ കഫ് കണക്ട് ചെയ്തു. രക്തസമ്മർദ്ദം, SpO2, ഹൃദയമിടിപ്പ് എന്നിവ സ്ട്രീം ചെയ്യാൻ തയ്യാറാണ്.",
+      hi: "Omron / BPL बांह का वाइटल्स कफ जुड़ गया है। बीपी, SpO2 और हार्ट रेट लाइव स्ट्रीम के लिए तैयार हैं।",
+      en: "Omron / BPL bicep vitals cuff connected. Ready to stream BP, SpO2, HR, RR, and Temp.",
+    },
+    scan_complete: {
+      ml: "10 സെക്കൻഡ് ഹാർഡ്‌വെയർ സ്കാനും വൈറ്റൽ പരിശോധനയും പൂർത്തിയായി. എല്ലാ 3 ഗ്രാഫുകളും അപ്ഡേറ്റ് ചെയ്തു. ഇനി ഡിസീസ് റിസ്ക് ഗ്രാഫ് പരിശോധിച്ച് രക്തപരിശോധന അംഗീകരിക്കുക.",
+      hi: "10 सेकंड का हार्डवेयर स्कैन और वाइटल परीक्षण पूरा हुआ। तीनों ग्राफ अपडेट हो गए हैं। अब डिजीज रिस्क ग्राफ देखकर रक्त परीक्षण को स्वीकृति दें।",
+      en: "10-second hardware scan & vitals test complete. All 3 graphs updated. Review Disease Risk Ranking to approve prioritized blood test.",
+    },
   };
 
   // =========================================================================
@@ -97,6 +114,9 @@
     probeConnState: document.getElementById("probeConnectionState"),
     probeCardButterfly: document.getElementById("probeCardButterfly"),
     probeCardLumify: document.getElementById("probeCardLumify"),
+    probeCardBand: document.getElementById("probeCardBand"),
+    scanStatusLabel: document.getElementById("sec02ScanStatusLabel"),
+    scanCountdown: document.getElementById("sec02ScanCountdown"),
     btnRunSimulatedScan: document.getElementById("btnRunSimulatedScan"),
     roGrid: document.getElementById("opticalReadoutsGrid"),
     miniWaveCanvas: document.getElementById("miniAgentWaveCanvas"),
@@ -154,39 +174,14 @@
   }
 
   async function speakSection02Audio(text, lang) {
-    if (currentSec02Audio) {
-      currentSec02Audio.pause();
-      currentSec02Audio = null;
-    }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    vState.miniWaveActive = true;
-
-    try {
-      const resp = await fetch("/api/voice/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language: lang }),
+    if (window.EkalavyaVoice) {
+      window.EkalavyaVoice.speak(text, lang, {
+        rate: 0.86,
+        onStart: () => { vState.miniWaveActive = true; },
+        onEnd: () => { vState.miniWaveActive = false; },
       });
-      if (resp.ok) {
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        currentSec02Audio = audio;
-        audio.onended = () => {
-          URL.revokeObjectURL(url);
-          vState.miniWaveActive = false;
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(url);
-          fallbackSpeak(text, lang);
-        };
-        await audio.play();
-        return;
-      }
-    } catch (_e) {}
-
+      return;
+    }
     fallbackSpeak(text, lang);
   }
 
@@ -813,26 +808,34 @@
 
   function tickLiveTelemetry() {
     const v = vState.vitals;
-    // Realistic subtle clinical variations for live demo streaming
-    v.rr = clamp(v.rr + (Math.random() - 0.5) * 1.4, 55.2, 61.4);
-    v.hr = clamp(v.hr + (Math.random() - 0.5) * 3.0, 148, 157);
-    v.spo2 = clamp(v.spo2 + (Math.random() - 0.5) * 0.9, 89.8, 92.6);
-    v.temp = clamp(v.temp + (Math.random() - 0.5) * 0.08, 38.9, 39.4);
-    v.hb = clamp(v.hb + (Math.random() - 0.5) * 0.12, 6.2, 6.6);
-    v.bpSys = clamp(v.bpSys + (Math.random() - 0.5) * 1.8, 84, 89);
-    v.bpDia = clamp(v.bpDia + (Math.random() - 0.5) * 1.2, 52, 56);
-    v.erythema = clamp(v.erythema + (Math.random() - 0.5) * 0.01, 0.12, 0.16);
-    v.muacCm = clamp(v.muacCm + (Math.random() - 0.5) * 0.08, 11.1, 11.3);
-    v.zScore = clamp(-3.4 + (v.muacCm - 11.2) * 1.2, -3.6, -3.2);
-    v.conf = clamp(v.conf + (Math.random() - 0.5) * 0.4, 95.4, 98.1);
+    vState.scanPhaseTick += 1;
+    const t = vState.scanPhaseTick * 0.65;
 
-    // Push normalized values (0.0 -> 1.0) into rolling buffers
-    pushSeries(vState.series.rr,   clamp((v.rr - 32) / 36, 0.15, 0.94));
-    pushSeries(vState.series.hr,   clamp((v.hr - 105) / 72, 0.2, 0.85));
-    pushSeries(vState.series.spo2, clamp((100 - v.spo2) / 14, 0.12, 0.85) * 0.45);
-    pushSeries(vState.series.temp, clamp((v.temp - 36.8) / 3.8, 0.15, 0.85));
-    pushSeries(vState.series.hb,   clamp((12.5 - v.hb) / 8.0, 0.2, 0.88));
-    pushSeries(vState.series.bp,   clamp((v.bpSys - 70) / 45, 0.2, 0.6));
+    // Dramatic, clearly visible variation during 10s active hardware scan;
+    // appealing, clearly visible live physiological drift once final output is derived!
+    const amp = vState.isScanning10s ? 2.8 : 1.35;
+
+    v.rr = clamp(58.2 + Math.sin(t * 1.1) * (2.6 * amp) + (Math.random() - 0.5) * (1.8 * amp), 50.0, 66.0);
+    v.hr = clamp(152 + Math.cos(t * 0.9) * (6.5 * amp) + (Math.random() - 0.5) * (4.0 * amp), 136, 170);
+    v.spo2 = clamp(91.2 + Math.sin(t * 0.7 + 1.2) * (1.6 * amp) + (Math.random() - 0.5) * (0.9 * amp), 86.5, 95.5);
+    v.temp = clamp(39.1 + Math.sin(t * 0.5) * (0.28 * amp) + (Math.random() - 0.5) * (0.12 * amp), 38.4, 39.9);
+    v.hb = clamp(6.4 + Math.cos(t * 0.8) * (0.32 * amp) + (Math.random() - 0.5) * (0.16 * amp), 5.6, 7.4);
+    v.bpSys = clamp(86 + Math.sin(t * 0.85) * (4.2 * amp) + (Math.random() - 0.5) * (2.2 * amp), 76, 98);
+    v.bpDia = clamp(54 + Math.cos(t * 0.85) * (2.8 * amp) + (Math.random() - 0.5) * (1.5 * amp), 46, 63);
+    v.erythema = clamp(0.14 + Math.sin(t) * (0.02 * amp), 0.10, 0.20);
+    v.muacCm = clamp(11.2 + Math.sin(t * 0.9) * (0.18 * amp) + (Math.random() - 0.5) * (0.08 * amp), 10.7, 11.7);
+    v.zScore = clamp(-3.4 + (v.muacCm - 11.2) * 1.4, -3.9, -2.9);
+    v.weightKg = clamp(6.8 + Math.sin(t * 0.7) * (0.14 * amp), 6.4, 7.2);
+    v.heightCm = clamp(69.4 + Math.cos(t * 0.6) * (0.35 * amp), 68.5, 70.3);
+    v.conf = clamp(96.4 + Math.sin(t) * 1.1, 94.2, 98.8);
+
+    // Push normalized values (0.0 -> 1.0) into rolling buffers with strong visual curve contrast
+    pushSeries(vState.series.rr,   clamp((v.rr - 38) / 30, 0.22, 0.96));
+    pushSeries(vState.series.hr,   clamp((v.hr - 110) / 65, 0.25, 0.88));
+    pushSeries(vState.series.spo2, clamp((100 - v.spo2) / 16, 0.14, 0.78));
+    pushSeries(vState.series.temp, clamp((v.temp - 37.2) / 3.0, 0.20, 0.88));
+    pushSeries(vState.series.hb,   clamp((12.5 - v.hb) / 7.5, 0.30, 0.92));
+    pushSeries(vState.series.bp,   clamp((v.bpSys - 68) / 42, 0.18, 0.72));
 
     // Update 6 Vital Pills & Live Tooltip
     el.pillValRR.textContent = `${Math.round(v.rr)}/m`;
@@ -852,13 +855,10 @@
 
     updateOpticalReadoutsPanel();
 
-    if (vState.activeTab === "vitals") {
-      drawLiveVitalsGraph();
-    } else if (vState.activeTab === "muac") {
-      drawWhoMuacGraph();
-    } else if (vState.activeTab === "risk") {
-      renderRiskRanking();
-    }
+    // Update ALL 3 graphs live so switching tabs always shows fresh motion
+    drawLiveVitalsGraph();
+    drawWhoMuacGraph();
+    renderRiskRanking();
   }
 
   function pushSeries(arr, val) {
@@ -952,57 +952,119 @@
   el.btnSourceCamera.addEventListener("click", () => setScannerSource("camera"));
   el.btnSourceProbe.addEventListener("click", () => setScannerSource("probe"));
 
-  // Live Device Camera toggle
-  el.btnEnableLiveCam.addEventListener("click", async () => {
-    if (vState.liveCamStream) {
-      vState.liveCamStream.getTracks().forEach((t) => t.stop());
-      vState.liveCamStream = null;
-      el.liveCamVideo.classList.remove("streaming");
-      el.demoOpticalCanvas.style.display = "block";
-      el.btnEnableLiveCam.textContent = "Use Device Camera";
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      vState.liveCamStream = stream;
-      el.liveCamVideo.srcObject = stream;
-      el.liveCamVideo.classList.add("streaming");
-      el.demoOpticalCanvas.style.display = "none";
-      el.btnEnableLiveCam.textContent = "Switch to Demo Feed";
-    } catch (_err) {
-      el.btnEnableLiveCam.textContent = "Demo Mode Active";
-    }
-  });
+  // Hardware Connect Buttons (Butterfly iQ+, Philips Lumify & Omron/BPL Bicep Cuff)
+  function updateHardwareStatusSummary() {
+    const connectedNames = [];
+    if (vState.connectedDevices.butterfly) connectedNames.push("Butterfly iQ+");
+    if (vState.connectedDevices.lumify) connectedNames.push("Philips Lumify");
+    if (vState.connectedDevices.band) connectedNames.push("Omron/BPL Cuff");
 
-  // Hardware Probe Connect Buttons (Butterfly iQ+ / Philips Lumify)
+    if (connectedNames.length > 0) {
+      el.probeConnState.textContent = `CONNECTED · ${connectedNames.join(" + ").toUpperCase()}`;
+      el.probeConnState.classList.add("connected");
+      if (el.scanStatusLabel && !vState.isScanning10s && !vState.scanCompleted) {
+        el.scanStatusLabel.style.color = "#2DD4BF";
+        el.scanStatusLabel.textContent = `HARDWARE READY (${connectedNames.join(" + ")}) · CLICK START 10S SCAN & TEST`;
+      }
+    } else {
+      el.probeConnState.textContent = "STANDBY · CONNECT DEVICES";
+      el.probeConnState.classList.remove("connected");
+    }
+  }
+
   document.querySelectorAll(".btn-probe-connect").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const probe = btn.dataset.connect;
-      vState.connectedProbe = probe;
+      const dev = btn.dataset.connect;
+      vState.connectedDevices[dev] = !vState.connectedDevices[dev];
+      const isNowConn = vState.connectedDevices[dev];
 
-      el.probeCardButterfly.classList.toggle("selected", probe === "butterfly");
-      el.probeCardLumify.classList.toggle("selected", probe === "lumify");
+      btn.classList.toggle("is-connected", isNowConn);
+      btn.textContent = isNowConn ? "Connected" : "Connect";
 
-      document.querySelectorAll(".btn-probe-connect").forEach((b) => {
-        const isThis = b.dataset.connect === probe;
-        b.classList.toggle("is-connected", isThis);
-        b.textContent = isThis ? "Connected" : "Connect";
-      });
+      if (dev === "butterfly" && el.probeCardButterfly) el.probeCardButterfly.classList.toggle("selected", isNowConn);
+      if (dev === "lumify" && el.probeCardLumify) el.probeCardLumify.classList.toggle("selected", isNowConn);
+      if (dev === "band" && el.probeCardBand) el.probeCardBand.classList.toggle("selected", isNowConn);
 
-      const label = probe === "butterfly" ? "CONNECTED · BUTTERFLY iQ+ LIVE" : "CONNECTED · PHILIPS LUMIFY LIVE";
-      el.probeConnState.textContent = label;
-      el.probeConnState.classList.add("connected");
-
-      updateSection02AgentText(probe === "butterfly" ? "probe_butterfly" : "probe_lumify", true);
+      updateHardwareStatusSummary();
+      if (isNowConn) {
+        const key = dev === "butterfly" ? "probe_butterfly" : dev === "lumify" ? "probe_lumify" : "probe_band";
+        updateSection02AgentText(key, true);
+      }
       tickLiveTelemetry();
     });
   });
 
-  // Run Simulated Optical Scan button -> triggers voice response in active language + graph refresh
-  el.btnRunSimulatedScan.addEventListener("click", () => {
-    tickLiveTelemetry();
-    updateSection02AgentText(vState.activeTab, true);
-  });
+  // 10-Second Active Hardware Scanning & Vitals Testing Engine
+  let scanIntervalHandle = null;
+  let fastTickHandle = null;
+
+  function start10sHardwareScan() {
+    if (vState.isScanning10s) return;
+
+    const anyConnected =
+      vState.connectedDevices.butterfly || vState.connectedDevices.lumify || vState.connectedDevices.band;
+    if (!anyConnected) {
+      if (el.scanStatusLabel) {
+        el.scanStatusLabel.style.color = "#F59E0B";
+        el.scanStatusLabel.textContent = "CONNECT AT LEAST ONE SCANNER OR BICEP CUFF ABOVE FIRST";
+      }
+      setScannerSource("probe");
+      return;
+    }
+
+    vState.isScanning10s = true;
+    vState.scanCompleted = false;
+    setScannerSource("camera");
+    el.btnRunSimulatedScan.disabled = true;
+    el.btnRunSimulatedScan.textContent = "Scanning (10.0s)...";
+
+    const startTime = performance.now();
+    const totalMs = 10000;
+
+    if (el.scanStatusLabel) {
+      el.scanStatusLabel.style.color = "#F59E0B";
+      el.scanStatusLabel.textContent = "LIVE HARDWARE SCAN & BICEP VITALS TEST IN PROGRESS...";
+    }
+
+    // Fast 320ms telemetry ticks during active 10s scan so all 3 graphs visibly respond!
+    if (fastTickHandle) clearInterval(fastTickHandle);
+    fastTickHandle = setInterval(tickLiveTelemetry, 320);
+
+    if (scanIntervalHandle) clearInterval(scanIntervalHandle);
+    scanIntervalHandle = setInterval(() => {
+      const elapsed = performance.now() - startTime;
+      const remaining = Math.max(0, (totalMs - elapsed) / 1000);
+      if (el.scanCountdown) {
+        el.scanCountdown.textContent = `${remaining.toFixed(1)}s`;
+        el.scanCountdown.style.color = "#F59E0B";
+      }
+      el.btnRunSimulatedScan.textContent = `Scanning (${remaining.toFixed(1)}s)...`;
+
+      if (elapsed >= totalMs) {
+        clearInterval(scanIntervalHandle);
+        clearInterval(fastTickHandle);
+        scanIntervalHandle = null;
+        fastTickHandle = null;
+
+        vState.isScanning10s = false;
+        vState.scanCompleted = true;
+        el.btnRunSimulatedScan.disabled = false;
+        el.btnRunSimulatedScan.textContent = "Re-Run 10s Scan";
+        if (el.scanCountdown) {
+          el.scanCountdown.textContent = "LOCKED · LIVE";
+          el.scanCountdown.style.color = "#2DD4BF";
+        }
+        if (el.scanStatusLabel) {
+          el.scanStatusLabel.style.color = "#2DD4BF";
+          el.scanStatusLabel.textContent = "10S SCAN & TEST COMPLETE · FINAL TELEMETRY DERIVED (LIVE VARIATION ACTIVE)";
+        }
+        tickLiveTelemetry();
+        updateSection02AgentText("scan_complete", true);
+      }
+    }, 100);
+  }
+
+  el.btnRunSimulatedScan.addEventListener("click", start10sHardwareScan);
 
   // =========================================================================
   // 11. Boot Section 02 Loops
@@ -1014,5 +1076,5 @@
   renderRiskRanking();
   drawDemoOpticalViewfinder();
   drawMiniWaveLoop();
-  setInterval(tickLiveTelemetry, 900);
+  setInterval(tickLiveTelemetry, 750);
 })();

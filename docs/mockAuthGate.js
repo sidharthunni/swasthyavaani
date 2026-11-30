@@ -57,7 +57,7 @@
     btnMobileCam: document.getElementById("btnGateMobileCam"),
     btnHwProbe: document.getElementById("btnGateHwProbe"),
     btnSimulateScan: document.getElementById("btnSimulateIdScan"),
-    btnToggleWebcam: document.getElementById("btnToggleWebcam"),
+    gateVoiceLangSelect: document.getElementById("gateVoiceLangSelect"),
     profileRoleSelect: document.getElementById("profileRoleSelect"),
     // Metadata fields
     gmHprId: document.getElementById("gmHprId"),
@@ -332,19 +332,32 @@
       });
     }
 
-    // 7. Agent Confirmation Text + Voice Readout
-    const msg = "Identity verified against ABDM Healthcare Professional Registry. Access credentials authenticated.";
-    el.agentMsg.textContent = msg;
-    authState.waveActive = true;
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(msg);
-      u.lang = "en-IN";
-      u.rate = 0.98;
-      u.onend = () => { authState.waveActive = false; };
-      u.onerror = () => { authState.waveActive = false; };
-      window.speechSynthesis.speak(u);
+    // 7. Agent Confirmation Text + Crisp Neural Voice Readout (Hindi / Malayalam / English)
+    const voiceLang = (el.gateVoiceLangSelect && el.gateVoiceLangSelect.value) || "hi";
+    const confirmMsgs = {
+      hi: {
+        spoken: "एबीडीएम एचपीआर रजिस्ट्री से आपकी पहचान सत्यापित हो गई है। लाइव कॉकपिट के सभी चार मॉड्यूल अनलॉक हो गए हैं।",
+        display: "एबीडीएम एचपीआर रजिस्ट्री से पहचान सत्यापित। (EN: Identity verified against ABDM HPR Registry. Core cockpit modules unlocked.)",
+      },
+      ml: {
+        spoken: "എബിഡിഎം എച്ച്പിആർ രജിസ്ട്രിയിലൂടെ നിങ്ങളുടെ ഐഡന്റിറ്റി സ്ഥിരീകരിച്ചു. ലൈവ് കോക്ക്പിറ്റിന്റെ എല്ലാ മൊഡ്യൂളുകളും അൺലോക്ക് ചെയ്തു.",
+        display: "എബിഡിഎം എച്ച്പിആർ രജിസ്ട്രിയിലൂടെ ഐഡന്റിറ്റി സ്ഥിരീകരിച്ചു. (EN: Identity verified against ABDM HPR Registry. Core cockpit modules unlocked.)",
+      },
+      en: {
+        spoken: "Identity verified against ABDM Healthcare Professional Registry. All core cockpit modules are now unlocked.",
+        display: "Identity verified against ABDM Healthcare Professional Registry. All core cockpit modules are now unlocked.",
+      },
+    };
+    const chosen = confirmMsgs[voiceLang] || confirmMsgs.hi;
+    el.agentMsg.textContent = chosen.display;
+    if (window.EkalavyaVoice) {
+      window.EkalavyaVoice.speak(chosen.spoken, voiceLang, {
+        rate: 0.88,
+        onStart: () => { authState.waveActive = true; },
+        onEnd: () => { authState.waveActive = false; },
+      });
     } else {
+      authState.waveActive = true;
       setTimeout(() => { authState.waveActive = false; }, 3500);
     }
   }
@@ -378,32 +391,15 @@
     el.btnMobileCam.classList.remove("active");
   });
 
-  el.btnToggleWebcam.addEventListener("click", async () => {
-    if (authState.webcamStream) {
-      authState.webcamStream.getTracks().forEach((t) => t.stop());
-      authState.webcamStream = null;
-      el.camVideo.classList.remove("streaming");
-      el.idCanvas.style.display = "block";
-      el.btnToggleWebcam.textContent = "Live Webcam";
-      drawDemoIdBadge();
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      authState.webcamStream = stream;
-      el.camVideo.srcObject = stream;
-      el.camVideo.classList.add("streaming");
-      el.idCanvas.style.display = "none";
-      el.btnToggleWebcam.textContent = "Use Demo ID";
-    } catch (_e) {
-      el.btnToggleWebcam.textContent = "Demo ID Active";
-    }
-  });
-
   if (el.toggleFullscreenBtn) {
     el.toggleFullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+      if (window.EkalavyaVoice) {
+        window.EkalavyaVoice.togglePersistentFullscreen();
+      } else if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
     });
   }
 

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Ekalavya | Section 03 — Point-of-Care Blood Telemetry</title>
   <meta name="description" content="Point-of-Care pediatric hematology, inflammatory CRP biomarkers, and ABDM FHIR R4 physician sign-off.">
   <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
@@ -100,11 +101,32 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
       </div>
 
+      <!-- Collaborated PoC Blood Analyzer Hardware Selector + 10s Blood Test Trigger -->
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+          <button type="button" class="bt-hw-btn" data-btdev="Molbio Truenat" style="padding:7px 6px; border:1px solid #27272A; background:#09090B; color:#E4E4E7; font-family:var(--font-mono); font-size:10px; cursor:pointer; text-align:center;">
+            Molbio Truenat<br><span class="bt-hw-state" style="color:#71717A; font-size:9px;">CONNECT</span>
+          </button>
+          <button type="button" class="bt-hw-btn" data-btdev="Agappe Mispa" style="padding:7px 6px; border:1px solid #27272A; background:#09090B; color:#E4E4E7; font-family:var(--font-mono); font-size:10px; cursor:pointer; text-align:center;">
+            Agappe Mispa<br><span class="bt-hw-state" style="color:#71717A; font-size:9px;">CONNECT</span>
+          </button>
+          <button type="button" class="bt-hw-btn" data-btdev="HemoCue Hb 301" style="padding:7px 6px; border:1px solid #27272A; background:#09090B; color:#E4E4E7; font-family:var(--font-mono); font-size:10px; cursor:pointer; text-align:center;">
+            HemoCue Hb 301<br><span class="bt-hw-state" style="color:#71717A; font-size:9px;">CONNECT</span>
+          </button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <button id="btnStartBloodTest" type="button" class="sec02-mini-action" style="flex:1; padding:7px 12px; border-color:#2DD4BF; color:#2DD4BF; font-size:11px; font-weight:700;">
+            Start 10s PoC Blood Analysis
+          </button>
+          <span id="btTestCountdown" style="font-family:var(--font-mono); font-size:11px; color:#2DD4BF; min-width:74px; text-align:right;">READY</span>
+        </div>
+      </div>
+
       <!-- Sensor Toggle Row -->
       <div class="sensor-toggle-row">
         <div class="sensor-status-label">
           <span id="btSensorDot" class="sensor-dot"></span>
-          <span id="btSensorStatusText">SENSOR CONNECTED &bull; BLOOD SAMPLE INSERTED</span>
+          <span id="btSensorStatusText">SENSOR CONNECTED (MOLBIO / AGAPPE) &bull; BLOOD SAMPLE INSERTED</span>
         </div>
         <button id="btSensorSwitch" class="sensor-switch" type="button" aria-label="Toggle Lab Sensor"></button>
       </div>
@@ -247,6 +269,7 @@
   </div>
 
   <script src="ekalavya_store.js"></script>
+  <script src="ekalavya_voice.js"></script>
   <script src="blood_telemetry.js"></script>
 </body>
 </html>

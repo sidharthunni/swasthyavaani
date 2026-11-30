@@ -1,0 +1,202 @@
+/**
+ * Ekalavya - Crystal-Clear Neural Voice Engine (Malayalam, Hindi, English)
+ * Uses chunked Google Neural TTS audio playback at slow, crisp clinical pacing (0.88x)
+ * so doctors and nurses understand every word clearly without robotic Linux espeak distortion.
+ */
+(function () {
+  "use strict";
+
+  let currentAudio = null;
+  let activePlayToken = 0;
+
+  function splitIntoChunks(text, maxLen) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    const sentences = clean.split(/(?<=[.!?।])\s+|(?<=,)\s+(?=.{40,})/);
+    const chunks = [];
+    let buf = "";
+
+    for (const part of sentences) {
+      if ((buf + " " + part).trim().length <= maxLen) {
+        buf = (buf + " " + part).trim();
+      } else {
+        if (buf) chunks.push(buf);
+        if (part.length <= maxLen) {
+          buf = part;
+        } else {
+          // Word-wrap long segment
+          const words = part.split(" ");
+          let wbuf = "";
+          for (const w of words) {
+            if ((wbuf + " " + w).trim().length <= maxLen) {
+              wbuf = (wbuf + " " + w).trim();
+            } else {
+              if (wbuf) chunks.push(wbuf);
+              wbuf = w;
+            }
+          }
+          buf = wbuf;
+        }
+      }
+    }
+    if (buf) chunks.push(buf);
+    return chunks;
+  }
+
+  function stop() {
+    activePlayToken += 1;
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.src = "";
+      } catch (_e) {}
+      currentAudio = null;
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_e) {}
+    }
+  }
+
+  function playGoogleNeuralChunk(chunk, langCode, playbackRate) {
+    return new Promise((resolve, reject) => {
+      const tl = langCode === "ml" ? "ml" : langCode === "hi" ? "hi" : "en";
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=0.85&q=${encodeURIComponent(chunk)}`;
+      const audio = new Audio(url);
+      audio.playbackRate = playbackRate;
+      currentAudio = audio;
+
+      let settled = false;
+      const done = (ok, err) => {
+        if (settled) return;
+        settled = true;
+        if (currentAudio === audio) currentAudio = null;
+        if (ok) resolve();
+        else reject(err || new Error("Audio playback failed"));
+      };
+
+      audio.onended = () => done(true);
+      audio.onerror = (e) => done(false, e);
+
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch((e) => done(false, e));
+      }
+    });
+  }
+
+  function fallbackWebSpeech(text, langCode, opts) {
+    return new Promise((resolve) => {
+      if (!("speechSynthesis" in window)) {
+        setTimeout(resolve, 2500);
+        return;
+      }
+      const bcp47 = langCode === "ml" ? "ml-IN" : langCode === "hi" ? "hi-IN" : "en-IN";
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = bcp47;
+      utter.rate = (opts && opts.rate) || 0.82;
+      utter.pitch = 1.0;
+
+      // Prefer Google/Microsoft neural voices over robotic espeak
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = langCode === "ml" ? "ml" : langCode === "hi" ? "hi" : "en";
+      const preferred =
+        voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && /google|microsoft|natural|neural|swara|sobhana/i.test(v.name)) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && !/espeak/i.test(v.name));
+      if (preferred) utter.voice = preferred;
+
+      utter.onend = () => resolve();
+      utter.onerror = () => resolve();
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
+  /**
+   * Speak text clearly in Malayalam ("ml"), Hindi ("hi"), or English ("en").
+   * @param {string} text
+   * @param {string} langCode - "ml" | "hi" | "en"
+   * @param {object} opts - { rate, onStart, onEnd }
+   */
+  async function speak(text, langCode, opts) {
+    stop();
+    const myToken = activePlayToken;
+    const rate = (opts && opts.rate) || 0.88;
+    const onStart = opts && opts.onStart;
+    const onEnd = opts && opts.onEnd;
+
+    if (onStart) onStart();
+
+    // 1. Try local FastAPI /api/tts if running locally
+    try {
+      const resp = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language: langCode }),
+      });
+      if (resp.ok && myToken === activePlayToken) {
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        await new Promise((resolve, reject) => {
+          const audio = new Audio(url);
+          audio.playbackRate = rate;
+          currentAudio = audio;
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Local TTS failed"));
+          };
+          audio.play().catch(reject);
+        });
+        if (myToken === activePlayToken && onEnd) onEnd();
+        return;
+      }
+    } catch (_e) {}
+
+    // 2. Primary: Chunked Google Neural TTS (slow, crisp, natural Malayalam / Hindi / English)
+    const chunks = splitIntoChunks(text, 155);
+    let neuralWorked = chunks.length > 0;
+    for (const chunk of chunks) {
+      if (myToken !== activePlayToken) return;
+      try {
+        await playGoogleNeuralChunk(chunk, langCode, rate);
+      } catch (_err) {
+        neuralWorked = false;
+        break;
+      }
+    }
+
+    if (neuralWorked) {
+      if (myToken === activePlayToken && onEnd) onEnd();
+      return;
+    }
+
+    // 3. Offline Fallback: Web Speech API at slow clinical pacing
+    if (myToken === activePlayToken) {
+      await fallbackWebSpeech(text, langCode, { rate: 0.82 });
+      if (myToken === activePlayToken && onEnd) onEnd();
+    }
+  }
+
+  // Persistent Fullscreen helper (works seamlessly inside shell.html without dropping across pages!)
+  function togglePersistentFullscreen() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "EKALAVYA_TOGGLE_FULLSCREEN" }, "*");
+      return;
+    }
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  window.EkalavyaVoice = {
+    speak,
+    stop,
+    togglePersistentFullscreen,
+  };
+})();

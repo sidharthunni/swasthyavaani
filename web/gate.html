@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Ekalavya | Gate 00 — Practitioner Registration &amp; Credential Verification</title>
   <meta name="description" content="ABDM HPR & NMC practitioner credential verification gate before entering the Ekalavya Live Pediatric Triage Cockpit.">
   <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
@@ -113,15 +114,19 @@
         </div>
       </div>
 
-      <!-- Input Switcher + Simulate ID Scan CTA -->
+      <!-- Input Switcher + Scan & Verify ID CTA -->
       <div class="gate-controls-strip">
         <div class="gate-source-toggle">
-          <button id="btnGateMobileCam" class="gate-source-btn active" type="button">[ Mobile Camera (Demo) ]</button>
-          <button id="btnGateHwProbe" class="gate-source-btn" type="button">[ Hardware Probe ]</button>
+          <button id="btnGateMobileCam" class="gate-source-btn active" type="button">[ Optical ID Scanner ]</button>
+          <button id="btnGateHwProbe" class="gate-source-btn" type="button">[ NFC / Smart Card ]</button>
         </div>
         <div class="gate-action-btns">
-          <button id="btnSimulateIdScan" class="btn-simulate-scan" type="button">Simulate ID Scan</button>
-          <button id="btnToggleWebcam" class="btn-use-webcam" type="button">Live Webcam</button>
+          <button id="btnSimulateIdScan" class="btn-simulate-scan" type="button">Scan &amp; Verify ID</button>
+          <select id="gateVoiceLangSelect" class="profile-role-select" aria-label="Voice Confirmation Language" style="padding: 5px 10px;">
+            <option value="hi" selected>Voice: हिन्दी (Hindi)</option>
+            <option value="ml">Voice: മലയാളം (Malayalam)</option>
+            <option value="en">Voice: English</option>
+          </select>
         </div>
       </div>
 
@@ -154,7 +159,7 @@
         <div class="gate-agent-label">AGENT AUDIO &amp; TEXT RESPONSE</div>
         <canvas id="gateMiniWave" width="520" height="34"></canvas>
         <div id="gateAgentMsg" class="gate-agent-msg">
-          Present ABDM HPR / NMC practitioner badge to the optical scanner or click "Simulate ID Scan" to authenticate.
+          Align ABDM HPR / NMC practitioner ID badge within the optical reticle and click "Scan &amp; Verify ID" to authenticate.
         </div>
       </div>
     </section>
@@ -240,6 +245,7 @@
   </div>
 
   <script src="ekalavya_store.js"></script>
+  <script src="ekalavya_voice.js"></script>
   <script src="mockAuthGate.js"></script>
 </body>
 </html>

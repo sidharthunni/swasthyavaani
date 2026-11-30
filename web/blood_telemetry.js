@@ -429,48 +429,136 @@
   }
 
   async function speakSummary() {
-    if (btAudioEl) { btAudioEl.pause(); btAudioEl = null; }
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    miniWaveActive = true;
     const lang = shared.lang === "hi" ? "hi" : "ml";
     const text = AGENT_SUMMARY[lang];
-    try {
-      const r = await fetch("/api/voice/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language: lang }),
+    if (window.EkalavyaVoice) {
+      window.EkalavyaVoice.speak(text, lang, {
+        rate: 0.86,
+        onStart: () => { miniWaveActive = true; },
+        onEnd: () => { miniWaveActive = false; },
       });
-      if (r.ok) {
-        const blob = await r.blob();
-        const url = URL.createObjectURL(blob);
-        btAudioEl = new Audio(url);
-        btAudioEl.onended = () => { URL.revokeObjectURL(url); miniWaveActive = false; };
-        await btAudioEl.play();
-        return;
-      }
-    } catch (_e) {}
-    if ("speechSynthesis" in window) {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === "ml" ? "ml-IN" : "hi-IN";
-      u.onend = () => { miniWaveActive = false; };
-      window.speechSynthesis.speak(u);
-    } else {
-      setTimeout(() => { miniWaveActive = false; }, 3000);
+      return;
     }
+    miniWaveActive = true;
+    setTimeout(() => { miniWaveActive = false; }, 3000);
   }
 
   // =========================================================================
-  // 5. Live 1000ms Telemetry Jitter + Event Handlers + FHIR R4 Modal
+  // 5. Blood Analyzer Hardware Connect + 10s Active Testing + Live Telemetry
   // =========================================================================
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
+  let connectedBloodDevice = null;
+  let isBloodTesting10s = false;
+  let btPhaseTick = 0;
+  let btScanTimer = null;
+  let btFastTimer = null;
+
+  const btnStartBloodTest = document.getElementById("btnStartBloodTest");
+  const btTestCountdown = document.getElementById("btTestCountdown");
+
+  document.querySelectorAll(".bt-hw-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dev = btn.dataset.btdev;
+      connectedBloodDevice = dev;
+      shared.blood.sensorConnected = true;
+
+      document.querySelectorAll(".bt-hw-btn").forEach((b) => {
+        const active = b.dataset.btdev === dev;
+        b.style.borderColor = active ? "#2DD4BF" : "#27272A";
+        b.style.background = active ? "rgba(45,212,191,0.12)" : "#09090B";
+        const st = b.querySelector(".bt-hw-state");
+        if (st) {
+          st.textContent = active ? "CONNECTED" : "CONNECT";
+          st.style.color = active ? "#2DD4BF" : "#71717A";
+        }
+      });
+
+      el.sensorSwitch.classList.remove("off");
+      el.sensorDot.classList.remove("disconnected");
+      el.sensorText.innerHTML = `CONNECTED (${dev.toUpperCase()}) &bull; BLOOD SAMPLE INSERTED`;
+      el.rdtCaption.innerHTML = `${dev.toUpperCase()} READY &bull; CLICK START 10S BLOOD ANALYSIS`;
+      store.save({ blood: shared.blood });
+      tickBloodTelemetry();
+    });
+  });
+
+  function start10sBloodTest() {
+    if (isBloodTesting10s) return;
+    if (!connectedBloodDevice) {
+      // Auto-select Molbio Truenat if user clicks Start directly, or show prompt
+      const firstBtn = document.querySelector('.bt-hw-btn[data-btdev="Molbio Truenat"]');
+      if (firstBtn) firstBtn.click();
+    }
+
+    isBloodTesting10s = true;
+    shared.blood.sensorConnected = true;
+    const startMs = performance.now();
+    const totalMs = 10000;
+
+    if (btnStartBloodTest) {
+      btnStartBloodTest.disabled = true;
+      btnStartBloodTest.textContent = `Testing on ${connectedBloodDevice} (10.0s)...`;
+    }
+    el.sensorText.innerHTML = `TESTING ON ${connectedBloodDevice.toUpperCase()} &bull; LIVE ASSAY RUNNING`;
+    el.rdtCaption.innerHTML = `ANALYZING BLOOD SAMPLE ON ${connectedBloodDevice.toUpperCase()}<br />PHOTO-COLORIMETRIC TELEMETRY ACTIVE`;
+
+    if (btFastTimer) clearInterval(btFastTimer);
+    btFastTimer = setInterval(tickBloodTelemetry, 300);
+
+    if (btScanTimer) clearInterval(btScanTimer);
+    btScanTimer = setInterval(() => {
+      const elapsed = performance.now() - startMs;
+      const rem = Math.max(0, (totalMs - elapsed) / 1000);
+      if (btTestCountdown) {
+        btTestCountdown.textContent = `${rem.toFixed(1)}s`;
+        btTestCountdown.style.color = "#F59E0B";
+      }
+      if (btnStartBloodTest) {
+        btnStartBloodTest.textContent = `Analyzing (${rem.toFixed(1)}s)...`;
+      }
+
+      if (elapsed >= totalMs) {
+        clearInterval(btScanTimer);
+        clearInterval(btFastTimer);
+        btScanTimer = null;
+        btFastTimer = null;
+        isBloodTesting10s = false;
+
+        if (btnStartBloodTest) {
+          btnStartBloodTest.disabled = false;
+          btnStartBloodTest.textContent = "Re-Run 10s PoC Blood Analysis";
+        }
+        if (btTestCountdown) {
+          btTestCountdown.textContent = "LOCKED · LIVE";
+          btTestCountdown.style.color = "#2DD4BF";
+        }
+        el.sensorText.innerHTML = `ANALYSIS COMPLETE (${connectedBloodDevice.toUpperCase()}) &bull; LIVE STREAMING`;
+        el.rdtCaption.innerHTML = `READING COMPLETE (${connectedBloodDevice.toUpperCase()})<br />CONFIRMATORY BIOMARKERS SYNCED`;
+        tickBloodTelemetry();
+        speakSummary();
+      }
+    }, 100);
+  }
+
+  if (btnStartBloodTest) {
+    btnStartBloodTest.addEventListener("click", start10sBloodTest);
+  }
+
   function tickBloodTelemetry() {
     if (!shared.blood.sensorConnected) return;
+    btPhaseTick += 1;
+    const t = btPhaseTick * 0.7;
+    const amp = isBloodTesting10s ? 3.0 : 1.45;
+
     const b = shared.blood;
-    b.hbTotal = clamp(b.hbTotal + (Math.random() - 0.5) * 0.08, 6.2, 6.6);
-    b.hematocrit = clamp(b.hematocrit + (Math.random() - 0.5) * 0.2, 19.4, 20.2);
-    b.wbcCount = clamp(b.wbcCount + (Math.random() - 0.5) * 0.15, 14.5, 15.2);
-    b.crpSepsis = clamp(b.crpSepsis + (Math.random() - 0.5) * 0.35, 23.9, 25.4);
+    b.hbTotal = clamp(6.4 + Math.cos(t * 0.9) * (0.35 * amp) + (Math.random() - 0.5) * (0.18 * amp), 5.6, 7.6);
+    b.hematocrit = clamp(19.8 + Math.sin(t * 0.8) * (0.75 * amp) + (Math.random() - 0.5) * (0.35 * amp), 18.0, 22.2);
+    b.wbcCount = clamp(14.8 + Math.sin(t * 1.1) * (0.65 * amp) + (Math.random() - 0.5) * (0.3 * amp), 13.2, 16.9);
+    b.platelets = Math.round(clamp(342 + Math.cos(t * 0.7) * (12 * amp), 305, 385));
+    b.mcv = clamp(61.2 + Math.sin(t * 0.6) * (0.9 * amp), 58.5, 64.2);
+    b.mch = clamp(19.1 + Math.cos(t * 0.6) * (0.45 * amp), 17.8, 20.5);
+    b.crpSepsis = clamp(24.5 + Math.sin(t * 1.0) * (1.8 * amp) + (Math.random() - 0.5) * (0.8 * amp), 20.2, 30.8);
     store.save({ blood: b, vitals: { hb: b.hbTotal } });
 
     renderLabTable();
@@ -558,11 +646,16 @@
     URL.revokeObjectURL(url);
   });
 
-  // Fullscreen toggle
+  // Fullscreen toggle (zero-drop when inside shell.html)
   if (el.toggleFullscreenBtn) {
     el.toggleFullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+      if (window.EkalavyaVoice) {
+        window.EkalavyaVoice.togglePersistentFullscreen();
+      } else if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
     });
   }
 
@@ -573,5 +666,5 @@
   drawBloodBiomarkerChart();
   drawRdtSensorLoop();
   drawMiniWave();
-  setInterval(tickBloodTelemetry, 1000);
+  setInterval(tickBloodTelemetry, 750);
 })();

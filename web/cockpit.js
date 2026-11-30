@@ -630,6 +630,9 @@
       currentAudioEl.currentTime = 0;
       currentAudioEl = null;
     }
+    if (window.EkalavyaVoice) {
+      window.EkalavyaVoice.stop();
+    }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -645,30 +648,20 @@
     state.isPaused = false;
     updateUI();
 
-    try {
-      const resp = await fetch("/api/voice/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: textNative, language: langCode }),
-      });
-      if (resp.ok) {
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        currentAudioEl = audio;
-        audio.onended = () => {
-          URL.revokeObjectURL(url);
+    if (window.EkalavyaVoice) {
+      window.EkalavyaVoice.speak(textNative, langCode, {
+        rate: 0.86,
+        onStart: () => {
+          state.isAgentSpeaking = true;
+          updateUI();
+        },
+        onEnd: () => {
           state.isAgentSpeaking = false;
           updateUI();
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(url);
-          fallbackBrowserTTS(textNative, langCode);
-        };
-        await audio.play();
-        return;
-      }
-    } catch (_err) {}
+        },
+      });
+      return;
+    }
 
     fallbackBrowserTTS(textNative, langCode);
   }
@@ -1369,13 +1362,20 @@
 
   dom.btnResetSession.addEventListener("click", resetDialogueSession);
 
-  // Fullscreen toggle
+  // Fullscreen toggle (zero-drop when inside shell.html)
   if (dom.toggleFullscreenBtn) {
     dom.toggleFullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
+      if (window.EkalavyaVoice) {
+        window.EkalavyaVoice.togglePersistentFullscreen();
+      } else if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       } else {
         document.exitFullscreen().catch(() => {});
+      }
+    });
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "EKALAVYA_FULLSCREEN_STATE" && dom.fullscreenText) {
+        dom.fullscreenText.textContent = ev.data.isFullscreen ? "Exit" : "Restore";
       }
     });
     document.addEventListener("fullscreenchange", () => {

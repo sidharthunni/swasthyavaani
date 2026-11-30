@@ -544,6 +544,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (toggleFullscreenBtn) {
     toggleFullscreenBtn.addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "EKALAVYA_TOGGLE_FULLSCREEN" }, "*");
+        return;
+      }
       const isCurrentlyMax = document.body.classList.contains("maximised-mode") || !!document.fullscreenElement;
       const nextState = !isCurrentlyMax;
       localStorage.setItem(MAXIMISE_KEY, String(nextState));

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Ekalavya | Persistent Fullscreen Clinical OS</title>
+  <link rel="icon" type="image/png" href="assets/ekalavya_emblem.png">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+    #ekalavyaAppFrame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      background: #000000;
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    id="ekalavyaAppFrame"
+    src="index.html"
+    allow="camera; microphone; fullscreen; autoplay; clipboard-write"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    (function () {
+      const frame = document.getElementById("ekalavyaAppFrame");
+      const params = new URLSearchParams(window.location.search);
+      const startPage = params.get("page");
+      if (startPage && /^[a-z0-9._-]+(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$/i.test(startPage)) {
+        frame.src = startPage;
+      }
+
+      window.addEventListener("message", (event) => {
+        if (!event.data || event.data.type !== "EKALAVYA_TOGGLE_FULLSCREEN") return;
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        try {
+          frame.contentWindow.postMessage(
+            { type: "EKALAVYA_FULLSCREEN_STATE", isFullscreen: Boolean(document.fullscreenElement) },
+            "*"
+          );
+        } catch (_e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
