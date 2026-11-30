@@ -19,54 +19,223 @@
   "use strict";
 
   // =========================================================================
-  // 1. Localized Configuration & Clinical Utterances (Malayalam & Hindi)
+  // 1. Localized Configuration & 15-Cycle Clinical Protocol Script (ML & HI)
   // =========================================================================
+  const TOTAL_CYCLES = 15;
+
+  const CLINICAL_CYCLES = [
+    {
+      cycle: 1,
+      ml_doc: "കുട്ടിക്ക് 3 ദിവസമായി കടുത്ത പനിയുണ്ട്, വാരിയെല്ല് ഉള്ളിലേക്ക് വലിയുന്നുണ്ട്.",
+      hi_doc: "बच्चे को 3 दिन से तेज बुखार है और पसलियां अंदर की ओर धंस रही हैं।",
+      en_doc: "Child (11 months) has had high fever for 3 days with visible chest indrawing.",
+      tags: ["Fever: +3 days", "Subcostal Retractions"],
+      ml_agent: "രേഖപ്പെടുത്തി. അടുത്തതായി അമ്മയോട് ചോദിക്കുക: കുട്ടിക്ക് ചുമയോ ശ്വാസംമുട്ടലോ എത്ര ദിവസമായി ഉണ്ട്, ശ്വാസോച്ഛ്വാസത്തിൽ വിസിൽ ശബ്ദമോ കുറുകലോ കേൾക്കുന്നുണ്ടോ?",
+      hi_agent: "दर्ज किया गया। अब मां से पूछें: बच्चे को खांसी या सांस फूलने की समस्या कितने दिनों से है, और क्या सांस लेते समय घरघराहट या सीटी की आवाज आ रही है?",
+      en_agent: "Logged. Next question to ask the mother: How long has the cough or fast breathing lasted, and is there any audible wheezing or stridor?",
+      task_tags: ["Ask: Cough Duration", "Assess: Stridor / Wheeze"],
+      scanner_action: null,
+    },
+    {
+      cycle: 2,
+      ml_doc: "കഴിഞ്ഞ 4 ദിവസമായി കടുത്ത ചുമയുണ്ട്, ശ്വാസമെടുക്കുമ്പോൾ ചെറിയ കുറുകൽ ശബ്ദമുണ്ട്.",
+      hi_doc: "पिछले 4 दिनों से तेज खांसी है और सांस लेते समय हल्की घरघराहट की आवाज आ रही है।",
+      en_doc: "Persistent cough for 4 days with mild audible wheezing during respiration.",
+      tags: ["Cough: 4 days", "Audible Wheeze"],
+      ml_agent: "അടുത്ത ചോദ്യം: കുട്ടിക്ക് മുലപ്പാൽ അല്ലെങ്കിൽ വെള്ളം സാധാരണ പോലെ കുടിക്കാൻ കഴിയുന്നുണ്ടോ? കഴിഞ്ഞ 12 മണിക്കൂറിൽ എത്ര തവണ കുടിച്ചു?",
+      hi_agent: "अगला प्रश्न: क्या बच्चा सामान्य रूप से मां का दूध या पानी पी पा रहा है? पिछले 12 घंटों में कितनी बार पिया है?",
+      en_agent: "Next question: Is the child able to drink or breastfeed normally? How many feeds in the last 12 hours?",
+      task_tags: ["Ask: Feeding Ability", "IMNCI Danger Sign Check"],
+      scanner_action: null,
+    },
+    {
+      cycle: 3,
+      ml_doc: "ഇന്ന് രാവിലെ മുതൽ പാൽ കുടിക്കുന്നത് വളരെ കുറവാണ്, കുടിക്കുമ്പോൾ തന്നെ ക്ഷീണിതനാകുന്നു.",
+      hi_doc: "आज सुबह से दूध बहुत कम पी रहा है, और पीते समय ही थक जाता है।",
+      en_doc: "Poor oral intake since morning; child becomes fatigued immediately while feeding.",
+      tags: ["Poor Feeding", "Exertional Fatigue"],
+      ml_agent: "പ്രധാന സൂചനയാണ്. അടുത്തതായി ചോദിക്കുക: കുട്ടി കഴിക്കുന്നതെല്ലാം ഛർദ്ദിക്കുന്നുണ്ടോ, അതോ വയറിളക്കമോ ഉണ്ടോ?",
+      hi_agent: "महत्वपूर्ण संकेत है। अब पूछें: क्या बच्चा जो कुछ भी खाता या पीता है वह सब उल्टी कर देता है, या दस्त की शिकायत है?",
+      en_agent: "Critical sign noted. Next, ask: Is the child vomiting everything consumed, or experiencing acute watery diarrhea?",
+      task_tags: ["Ask: Persistent Vomiting", "Screen: Dehydration"],
+      scanner_action: null,
+    },
+    {
+      cycle: 4,
+      ml_doc: "രണ്ട് തവണ ഛർദ്ദിച്ചു, പക്ഷേ വയറിളക്കമില്ല. മൂത്രം ഒഴിക്കുന്നത് സാധാരണയേക്കാൾ കുറവാണ്.",
+      hi_doc: "दो बार उल्टी हुई है, लेकिन दस्त नहीं हैं। पेशाब सामान्य से कम हो रहा है।",
+      en_doc: "Two episodes of vomiting, no diarrhea, but urine output is noticeably reduced.",
+      tags: ["Vomiting: 2x", "Reduced Urine Output"],
+      ml_agent: "മൂത്രത്തിന്റെ അളവ് കുറഞ്ഞത് നിർജ്ജലീകരണ ലക്ഷണമാണ്. അടുത്ത ചോദ്യം: കുട്ടിക്ക് അപസ്മാരമോ ശരീരം വിറയ്ക്കലോ ബോധക്ഷയമോ ഉണ്ടായിട്ടുണ്ടോ?",
+      hi_agent: "पेशाब कम होना डिहाइड्रेशन का संकेत है। अगला प्रश्न: क्या बच्चे को कोई झटके, कंपकंपी या बेहोशी का दौरा पड़ा है?",
+      en_agent: "Reduced output indicates dehydration risk. Next question: Has the child had any convulsions, seizures, or episodes of unconsciousness?",
+      task_tags: ["Ask: Convulsions", "Neurological Screen"],
+      scanner_action: null,
+    },
+    {
+      cycle: 5,
+      ml_doc: "അപസ്മാരമില്ല, പക്ഷേ കുട്ടി വളരെ മയക്കത്തിലാണ്, വിളിച്ചാൽ പതുക്കെയാണ് പ്രതികരിക്കുന്നത്.",
+      hi_doc: "झटके नहीं आए हैं, लेकिन बच्चा बहुत सुस्त और नींद में है, बुलाने पर धीरे प्रतिक्रिया देता है।",
+      en_doc: "No convulsions reported, but child is markedly lethargic and slow to rouse.",
+      tags: ["Severe Lethargy", "IMNCI General Danger Sign"],
+      ml_agent: "അടിയന്തര ശ്രദ്ധ ആവശ്യമാണ്. ശാരീരിക പരിശോധന ആരംഭിക്കാം: കുട്ടിയുടെ താഴത്തെ കൺപോളയും കൈപ്പത്തിയും പരിശോധിച്ച് വിളർച്ചയുണ്ടോ എന്ന് പറയുക.",
+      hi_agent: "तत्काल ध्यान आवश्यक है। शारीरिक जांच शुरू करें: बच्चे की निचली पलक और हथेली देखकर बताएं कि क्या पीलापन है।",
+      en_agent: "General danger sign flagged. Begin physical check: Inspect the lower eyelid conjunctiva and palms for visible pallor.",
+      task_tags: ["Physical: Conjunctival Pallor", "Physical: Palmar Pallor"],
+      scanner_action: null,
+    },
+    {
+      cycle: 6,
+      ml_doc: "താഴത്തെ കൺപോളയിലും കൈപ്പത്തിയിലും കടുത്ത വിളർച്ചയുണ്ട്, നഖങ്ങളും വിളറിയതാണ്.",
+      hi_doc: "निचली पलक और हथेली में गहरा पीलापन है, और नाखून भी सफेद पड़ गए हैं।",
+      en_doc: "Marked pallor on lower conjunctiva, palms, and nail beds.",
+      tags: ["Severe Pallor", "Suspected Anemia"],
+      ml_agent: "രക്തക്കുറവ് സാധ്യത ഉയർന്നതാണ്. ഇനി കുട്ടിയുടെ ചുണ്ടുകൾക്കോ നാക്കിനോ നീലനിറം (സയനോസിസ്) ഉണ്ടോ എന്ന് പരിശോധിക്കുക.",
+      hi_agent: "गंभीर एनीमिया की संभावना अधिक है। अब जांचें कि क्या बच्चे के होंठ या जीभ नीले (सायनोसिस) पड़ रहे हैं।",
+      en_agent: "High suspicion of severe anemia. Now inspect the lips and tongue for central cyanosis.",
+      task_tags: ["Inspect: Central Cyanosis", "Hypoxia Screening"],
+      scanner_action: null,
+    },
+    {
+      cycle: 7,
+      ml_doc: "ചുണ്ടുകൾക്ക് ചെറിയ നീലനിറമുണ്ട്, മൂക്കിലെ ദ്വാരങ്ങൾ ശ്വസിക്കുമ്പോൾ വികസിക്കുന്നുണ്ട്.",
+      hi_doc: "होंठों पर हल्का नीलापन है और सांस लेते समय नाक के नथुने फैल रहे हैं।",
+      en_doc: "Mild perioral cyanosis with visible nasal flaring on inspiration.",
+      tags: ["Mild Cyanosis", "Nasal Flaring"],
+      ml_agent: "ഓക്സിജൻ കുറവ് സൂചിപ്പിക്കുന്നു. ഇനി കുട്ടിയുടെ രണ്ട് കാലുകളിലും തള്ളവിരൽ അമർത്തി നീര് (Bilateral Pedal Edema) ഉണ്ടോ എന്ന് പരിശോധിക്കുക.",
+      hi_agent: "यह ऑक्सीजन की कमी का संकेत है। अब बच्चे के दोनों पैरों पर अंगूठे से हल्का दबाकर देखें कि क्या सूजन (पीडल एडिमा) है।",
+      en_agent: "Indicates respiratory distress / hypoxemia. Next, press both feet gently to check for bilateral pitting pedal edema.",
+      task_tags: ["Check: Pedal Edema", "SAM Screening"],
+      scanner_action: null,
+    },
+    {
+      cycle: 8,
+      ml_doc: "കാലുകളിൽ നീരില്ല, പക്ഷേ കൈകാലുകൾ വളരെ മെലിഞ്ഞതാണ്, തൊലിക്ക് ഇലാസ്തികത കുറവാണ്.",
+      hi_doc: "पैरों में सूजन नहीं है, लेकिन हाथ-पैर बहुत पतले हैं और त्वचा ढीली लग रही है।",
+      en_doc: "No bilateral pedal edema, but severe visible wasting of limbs and poor skin turgor.",
+      tags: ["Visible Severe Wasting", "Poor Skin Turgor"],
+      ml_agent: "പോഷകാഹാരക്കുറവ് (SAM) സംശയിക്കുന്നു. അമ്മയോട് ചോദിക്കുക: കുട്ടിയുടെ എല്ലാ പ്രതിരോധ കുത്തിവയ്പ്പുകളും (PCV, പെന്റാവാലന്റ്) കൃത്യമായി എടുത്തിട്ടുണ്ടോ?",
+      hi_agent: "गंभीर कुपोषण (SAM) का संदेह है। मां से पूछें: क्या बच्चे के सभी टीके (PCV, पेंटावैलेंट) समय पर लगे हैं?",
+      en_agent: "Suspected Severe Acute Malnutrition (SAM). Ask the mother: Are the child's immunizations (PCV, Pentavalent) up to date?",
+      task_tags: ["Ask: Vaccination Status", "Risk Stratification"],
+      scanner_action: null,
+    },
+    {
+      cycle: 9,
+      ml_doc: "ആദ്യത്തെ രണ്ട് ഡോസ് മാത്രമാണ് എടുത്തത്, കഴിഞ്ഞ നാല് മാസമായി കുത്തിവയ്പ്പ് മുടങ്ങി.",
+      hi_doc: "सिर्फ पहले दो डोज लगे हैं, पिछले चार महीने से टीकाकरण छूट गया है।",
+      en_doc: "Partially immunized; missed scheduled booster doses over the last 4 months.",
+      tags: ["Incomplete Immunization", "Elevated Pneumonia Risk"],
+      ml_agent: "അടുത്ത ചോദ്യം: കഴിഞ്ഞ ഒരാഴ്ചയ്ക്കുള്ളിൽ വീട്ടിലോ അയൽപക്കത്തോ ആർക്കെങ്കിലും മലേറിയ, ഡെങ്കി, അല്ലെങ്കിൽ ശ്വാസകോശ അണുബാധ ഉണ്ടായിരുന്നോ?",
+      hi_agent: "अगला प्रश्न: क्या पिछले एक सप्ताह में घर या पड़ोस में किसी को मलेरिया, डेंगू या गंभीर फेफड़ों का संक्रमण हुआ है?",
+      en_agent: "Next question: Has anyone in the household or village had malaria, dengue, or severe respiratory infection in the past week?",
+      task_tags: ["Ask: Epidemiological Exposure", "Vector-Borne Screen"],
+      scanner_action: null,
+    },
+    {
+      cycle: 10,
+      ml_doc: "അയൽപക്കത്ത് രണ്ട് കുട്ടികൾക്ക് പനിയും ചുമയും ഉണ്ടായിരുന്നു, കൊതുകുശല്യവും കൂടുതലാണ്.",
+      hi_doc: "पड़ोस में दो बच्चों को तेज बुखार और खांसी थी, और क्षेत्र में मच्छरों का प्रकोप अधिक है।",
+      en_doc: "Recent fever and cough cluster in neighborhood; high mosquito exposure area.",
+      tags: ["Community Cluster", "Endemic Malaria Zone"],
+      ml_agent: "അടുത്തതായി പരിശോധിക്കുക: കുട്ടിക്ക് കഴിഞ്ഞ 24 മണിക്കൂറിൽ ഏതെങ്കിലും മരുന്നോ ആന്റിബയോട്ടിക്കോ നാട്ടുമരുന്നോ നൽകിയിട്ടുണ്ടോ?",
+      hi_agent: "अगला प्रश्न: क्या बच्चे को पिछले 24 घंटों में कोई दवा, एंटीबायोटिक या घरेलू उपचार दिया गया है?",
+      en_agent: "Next question: Has the child been given any antipyretics, antibiotics, or home remedies in the last 24 hours?",
+      task_tags: ["Ask: Prior Medication", "Antibiotic History"],
+      scanner_action: null,
+    },
+    {
+      cycle: 11,
+      ml_doc: "ഇന്നലെ രാത്രി പാരസെറ്റമോൾ തുള്ളിമരുന്ന് മാത്രം കൊടുത്തു, ആന്റിബയോട്ടിക് ഒന്നും നൽകിയിട്ടില്ല.",
+      hi_doc: "कल रात सिर्फ पैरासिटामोल की बूंदें दी थीं, कोई एंटीबायोटिक नहीं दिया गया है।",
+      en_doc: "Only paracetamol drops administered last night; no prior antibiotics given.",
+      tags: ["Paracetamol Only", "Antibiotic-Naive"],
+      ml_agent: "കഴുത്ത് വലിഞ്ഞുമുറുകുന്ന ലക്ഷണമോ (Neck Stiffness) ഉച്ചിഭാഗം വീർത്തിരിക്കുന്നതോ (Bulging Fontanelle) ഉണ്ടോ എന്ന് മൃദുവായി പരിശോധിക്കുക.",
+      hi_agent: "हल्के हाथ से जांचें कि क्या बच्चे की गर्दन में अकड़न (Neck Stiffness) या सिर का ऊपरी हिस्सा (Fontanelle) फूला हुआ है।",
+      en_agent: "Gently examine for neck stiffness or a bulging anterior fontanelle to rule out meningitis.",
+      task_tags: ["Check: Meningeal Signs", "Fontanelle Exam"],
+      scanner_action: null,
+    },
+    {
+      cycle: 12,
+      ml_doc: "കഴുത്തിന് മുറുക്കമില്ല, ഉച്ചിഭാഗം വീർത്തിട്ടില്ല, പക്ഷേ വയറുപരിശോധനയിൽ ചെറിയ വീക്കമുണ്ട്.",
+      hi_doc: "गर्दन में अकड़न नहीं है और फोंटानेल सामान्य है, लेकिन पेट थोड़ा फूला हुआ महसूस हो रहा है।",
+      en_doc: "No neck stiffness or bulging fontanelle; mild abdominal distension noted.",
+      tags: ["Meningitis Unlikely", "Mild Abdominal Distension"],
+      ml_agent: "മെനിഞ്ചൈറ്റിസ് സാധ്യത കുറവാണ്. ശരീരത്തിൽ ചുവന്ന പാടുകളോ (Rash) ചെവിയിൽ നിന്ന് പഴുപ്പ് വരുന്നതോ ഉണ്ടോ എന്ന് പരിശോധിക്കുക.",
+      hi_agent: "मेनिन्जाइटिस की संभावना कम है। अब जांचें कि क्या शरीर पर कोई लाल दाने (Rash) हैं या कान से मवाद आ रहा है।",
+      en_agent: "Meningeal signs negative. Inspect the skin for petechial rash and check for ear discharge.",
+      task_tags: ["Inspect: Skin Rash", "Inspect: Ear Discharge"],
+      scanner_action: null,
+    },
+    {
+      cycle: 13,
+      ml_doc: "ശരീരത്തിൽ ചുവന്ന പാടുകളോ ചെവിയിൽ പഴുപ്പോ ഇല്ല, പക്ഷേ ഹൃദയമിടിപ്പും ശ്വാസവും വളരെ വേഗത്തിലാണ്.",
+      hi_doc: "शरीर पर कोई दाने या कान में संक्रमण नहीं है, लेकिन दिल की धड़कन और सांस बहुत तेज चल रही है।",
+      en_doc: "No rash or ear discharge; rapid heart rate and fast breathing clearly noticeable.",
+      tags: ["No Rash", "Marked Tachypnea & Tachycardia"],
+      ml_agent: "സ്റ്റെതസ്കോപ്പ് ഉപയോഗിച്ച് നെഞ്ചിന്റെ ഇരുവശവും കേൾക്കുക: താഴത്തെ ശ്വാസകോശ ഭാഗത്ത് ക്രാക്കിൾസ് (Crackles) അല്ലെങ്കിൽ വായുപ്രവാഹം കുറഞ്ഞതായി കേൾക്കുന്നുണ്ടോ?",
+      hi_agent: "स्टेथोस्कोप से छाती के दोनों तरफ सुनें: क्या फेफड़ों के निचले हिस्से में क्रेकल्स (Crackles) या हवा का प्रवाह कम सुनाई दे रहा है?",
+      en_agent: "Auscultate both lung fields: Do you hear basal crackles or diminished breath sounds on the lower right lobe?",
+      task_tags: ["Auscultation: Lung Fields", "Assess: Consolidation"],
+      scanner_action: null,
+    },
+    {
+      cycle: 14,
+      ml_doc: "വലതുഭാഗത്തെ താഴത്തെ ശ്വാസകോശത്തിൽ വ്യക്തമായ ക്രാക്കിൾസ് ശബ്ദമുണ്ട്, ശ്വാസനിരക്ക് മിനിറ്റിൽ 58 ആണ്.",
+      hi_doc: "दाएं फेफड़े के निचले हिस्से में स्पष्ट क्रेकल्स सुनाई दे रहे हैं और सांस की गति 58 प्रति मिनट है।",
+      en_doc: "Distinct basal crackles on lower right lung field; respiratory rate counted at 58 breaths/min.",
+      tags: ["Right Basal Crackles", "RR: 58/min (Critical)"],
+      ml_agent: "ലക്ഷണശേഖരണം ഏകദേശം പൂർത്തിയായി. അവസാന പരിശോധന: കുട്ടിയുടെ കൈത്തണ്ടയിലെ MUAC ടേപ്പ് അളവും പ്രാഥമിക താപനിലയും സ്ഥിരീകരിക്കുക.",
+      hi_agent: "लक्षणों का मूल्यांकन लगभग पूरा हो गया है। अंतिम जांच: बच्चे का MUAC टेप माप और वर्तमान तापमान दर्ज करें।",
+      en_agent: "Symptom intake nearly complete. Final check: Confirm the child's Mid-Upper Arm Circumference (MUAC) zone and axillary temperature.",
+      task_tags: ["Confirm: MUAC Zone", "Confirm: Fever Spike"],
+      scanner_action: null,
+    },
+    {
+      cycle: 15,
+      ml_doc: "താപനില 39.1 ഡിഗ്രി സെൽഷ്യസ് ആണ്, MUAC 11.2 സെന്റീമീറ്റർ ചുവപ്പ് സോണിലാണ്.",
+      hi_doc: "तापमान 39.1 डिग्री सेल्सियस है और MUAC 11.2 सेंटीमीटर लाल ज़ोन में है।",
+      en_doc: "Temperature is 39.1°C and MUAC measures 11.2 cm in the SAM red zone.",
+      tags: ["Temp: 39.1°C", "MUAC: 11.2 cm (SAM Red)", "15/15 Cycles Complete"],
+      ml_agent: "15 ഘട്ട സംഭാഷണം പൂർത്തിയായി. ഇനി സെക്ഷൻ 02-ൽ: (1) Forus Health / ഒപ്റ്റിക്കൽ സ്കാനർ ഉപയോഗിച്ച് കൺപോളയും, Butterfly iQ+ / Trivitron പ്രോബ് ഉപയോഗിച്ച് ശ്വാസകോശവും സ്കാൻ ചെയ്യുക; (2) കൈത്തണ്ടയിലെ വൈറ്റൽ കഫ് (BP, SpO2, HR, RR) ബന്ധിപ്പിച്ച് 6 വൈറ്റലുകളും ഡിസീസ് റിസ്ക് ഗ്രാഫും പരിശോധിച്ച ശേഷം മുൻഗണനാ രക്തപരിശോധന (Molbio / Agappe PoC) അംഗീകരിക്കുക.",
+      hi_agent: "15 चरणों का संवाद पूरा हुआ। अब सेक्शन 02 में: (1) Forus Health ऑप्टिकल स्कैनर से निचली पलक और Butterfly iQ+ / Trivitron प्रोब से फेफड़े स्कैन करें; (2) बांह के वाइटल्स कफ (BP, SpO2, HR, RR) को जोड़कर 6 वाइटल्स व डिजीज रिस्क ग्राफ देखें, और फिर प्राथमिकता वाले रक्त परीक्षण (Molbio / Agappe PoC) को स्वीकृति दें।",
+      en_agent: "All 15 intake cycles complete. Proceed to Section 02: (1) Run optical conjunctiva scan (Forus Health) and lung probe scan (Butterfly iQ+ / Trivitron); (2) Connect bicep vitals cuff (BP, SpO2, HR, RR) to plot all 6 live vitals & Disease Risk Graph, then approve prioritized PoC Blood Test (Molbio / Agappe) in Section 03.",
+      task_tags: ["Run Optical & Probe Scans", "Sync Bicep Vitals Cuff", "Review Risk Graph -> PoC Blood Test"],
+      scanner_action: {
+        scan_type: "vitals",
+        label: "Proceed to Section 02: Collaborated Scanners, Vitals & Risk Graph",
+        target_url: "#section-02-scanner",
+      },
+      triage: { triage_category: "RED_URGENT", risk_score: 94 },
+      engine_status: "IMNCI CLASSIFICATION · RED_URGENT (15/15 CYCLES COMPLETE)",
+    },
+  ];
+
   const LANG_CONFIG = {
     ml: {
       code: "ml",
       bcp47: "ml-IN",
       label: "മലയാളം (MALAYALAM)",
       placeholder: "മൈക്കിൽ സംസാരിക്കുക അല്ലെങ്കിൽ Wispr Flow വഴി ഇവിടെ ഡിക്റ്റേറ്റ് ചെയ്യുക...",
-      quickSamples: [
-        {
-          label: "Simulate Cycle 1 Intake (Malayalam)",
-          text: "കുട്ടിക്ക് 3 ദിവസമായി കടുത്ത പനിയുണ്ട്, വാരിയെല്ല് ഉള്ളിലേക്ക് വലിയുന്നുണ്ട്.",
-          en: "Child has had high fever for 3 days, chest indrawing observed.",
-        },
-        {
-          label: "Simulate Cycle 2 Intake (Malayalam)",
-          text: "താഴത്തെ കൺപോളയിൽ കടുത്ത വിളർച്ചയുണ്ട്, ശ്വാസം മിനിറ്റിൽ 56 തവണയാണ്.",
-          en: "Severe pallor observed on lower eyelid conjunctiva, respiratory rate is 56 breaths per minute.",
-        },
-        {
-          label: "Simulate Cycle 3 Intake (Malayalam)",
-          text: "കുട്ടി പാൽ കുടിക്കുന്നില്ല, അമിതമായ ക്ഷീണമുണ്ട്, MUAC ചുവപ്പ് സോണിലാണ്.",
-          en: "Child is unable to drink breastmilk, exhibits severe lethargy, and MUAC tape is in the red zone.",
-        },
-      ],
+      quickSamples: CLINICAL_CYCLES.map((c) => ({
+        cycle: c.cycle,
+        label: `Cycle ${String(c.cycle).padStart(2, "0")}/15 (ML)`,
+        text: c.ml_doc,
+        en: c.en_doc,
+      })),
     },
     hi: {
       code: "hi",
       bcp47: "hi-IN",
       label: "हिन्दी (HINDI)",
       placeholder: "माइक पर बोलें या Wispr Flow ऐप से सीधे यहां डिक्टेट करें...",
-      quickSamples: [
-        {
-          label: "Simulate Cycle 1 Intake (Hindi)",
-          text: "बच्चे को 3 दिन से तेज बुखार है और पसलियां अंदर की ओर धंस रही हैं।",
-          en: "Child has had high fever for 3 days, chest indrawing observed.",
-        },
-        {
-          label: "Simulate Cycle 2 Intake (Hindi)",
-          text: "निचली पलक में गंभीर पीलापन है और सांस 56 बार प्रति मिनट चल रही है।",
-          en: "Severe pallor observed on lower eyelid conjunctiva, respiratory rate is 56 breaths per minute.",
-        },
-        {
-          label: "Simulate Cycle 3 Intake (Hindi)",
-          text: "बच्चा दूध नहीं पी रहा है, बहुत सुस्ती है और MUAC लाल ज़ोन में है।",
-          en: "Child is unable to drink milk, exhibits severe lethargy, and MUAC tape is in the red zone.",
-        },
-      ],
+      quickSamples: CLINICAL_CYCLES.map((c) => ({
+        cycle: c.cycle,
+        label: `Cycle ${String(c.cycle).padStart(2, "0")}/15 (HI)`,
+        text: c.hi_doc,
+        en: c.en_doc,
+      })),
     },
   };
 
@@ -531,80 +700,50 @@
   // 8. Dialogue Cycle Transitions (Exact User Specification)
   // =========================================================================
   function runOfflineFallbackTurn(transcript, lang) {
-    const cycle = state.cycleNumber;
+    const cycle = Math.min(state.cycleNumber, TOTAL_CYCLES);
+    const cyclePad = String(cycle).padStart(2, "0");
     const isMl = lang === "ml";
-    const lower = transcript.toLowerCase();
+    const protocol = CLINICAL_CYCLES[cycle - 1] || CLINICAL_CYCLES[CLINICAL_CYCLES.length - 1];
 
-    const tags = [];
-    if (/(പനി|fever|bukhar|बुखार)/i.test(lower)) tags.push("Fever: +3 days");
-    if (/(വാരിയെല്ല്|chest indrawing|पसलियां|pasli)/i.test(lower)) tags.push("Severe subcostal retractions");
-    if (/(വിളർച്ച|pallor|पीलापन|पीला|pale)/i.test(lower)) tags.push("Conjunctival pallor detected");
-    if (/(56|58|ശ്വാസം|सांस|breathing)/i.test(lower)) tags.push("Tachypnea (Elevated RR)");
-    if (/(പാൽ|ക്ഷീണം|दूध|सुस्ती|lethargic|red|ചുവപ്പ്|लाल)/i.test(lower)) tags.push("General Danger Sign / SAM");
-    if (!tags.length) tags.push("Pediatric symptom intake logged");
+    const lower = transcript.toLowerCase();
+    const detectedTags = [...(protocol.tags || [])];
+    if (/(പനി|fever|bukhar|बुखार)/i.test(lower) && !detectedTags.some((t) => /fever/i.test(t))) {
+      detectedTags.push("Fever Reported");
+    }
+    if (/(വാരിയെല്ല്|chest indrawing|पसलियां|pasli)/i.test(lower) && !detectedTags.some((t) => /retraction/i.test(t))) {
+      detectedTags.push("Subcostal Retractions");
+    }
+    if (/(വിളർച്ച|pallor|पीलापन|पीला|pale)/i.test(lower) && !detectedTags.some((t) => /pallor/i.test(t))) {
+      detectedTags.push("Conjunctival Pallor");
+    }
+    if (!detectedTags.length) detectedTags.push("Pediatric symptom intake logged");
 
     const englishTranslation = translateVernacularToEnglish(transcript).replace(/^English Translation:\s*/i, "");
 
     const intakeEntry = {
       cycle_number: cycle,
       role: "practitioner",
-      stage_label: `CYCLE ${String(cycle).padStart(2, "0")}: PHYSICIAN STATEMENT`,
+      stage_label: `CYCLE ${cyclePad}: PHYSICIAN STATEMENT`,
       status_text: "Detected · Logged",
-      speaker_prefix: "Physician / ASHA",
+      speaker_prefix: "Physician / Nurse",
       text_native: transcript,
       text_en: englishTranslation,
-      clinical_tags: tags,
+      clinical_tags: detectedTags,
       language: lang,
     };
 
-    let directiveNative = "";
-    let directiveEn = "";
-    let taskTags = [];
-    let scannerAction = null;
-    let engineStatus = "IMNCI DECISION ENGINE · AGENT DIRECTIVE LIVE";
-    let triageObj = null;
-
-    if (cycle === 1) {
-      taskTags = ["Conjunctival Pallor Scan", "Intercostal Probe Placement"];
-      scannerAction = {
-        scan_type: "conjunctiva",
-        label: "Open Certified Scanner (Conjunctiva & Probe)",
-        target_url: "terminal.html?mode=scanner&scan=conjunctiva",
-      };
-      directiveNative = isMl
-        ? "അടുത്ത ഘട്ടം: വിളർച്ച പരിശോധിക്കാൻ കുട്ടിയുടെ താഴത്തെ കൺപോള സ്കാൻ ചെയ്യുക, തുടർന്ന് നെഞ്ചിന്റെ വലതുഭാഗത്ത് പ്രോബ് വയ്ക്കുക."
-        : "अगला कदम: एनीमिया की जांच के लिए बच्चे की निचली पलक स्कैन करें, फिर छाती के निचले दाएं हिस्से पर मेडिकल प्रोब रखें।";
-      directiveEn = "Next step: Scan the lower eyelid conjunctiva for pallor, then place probe on the lower right intercostal space.";
-    } else if (cycle === 2) {
-      taskTags = ["Verify Feeding & Lethargy", "Confirm MUAC / Danger Signs"];
-      scannerAction = {
-        scan_type: "muac",
-        label: "Launch MUAC & Vitals Verification",
-        target_url: "terminal.html?mode=scanner&scan=muac",
-      };
-      directiveNative = isMl
-        ? "കണ്ടെത്തലുകൾ രേഖപ്പെടുത്തി. അടുത്തതായി അമ്മയോട് ചോദിക്കുക: കുട്ടിക്ക് പാൽ കുടിക്കാൻ കഴിയുന്നുണ്ടോ, അമിത ക്ഷീണമോ അപസ്മാര ലക്ഷണമോ ഉണ്ടോ? കൂടാതെ MUAC ടേപ്പ് സ്കാൻ ചെയ്യുക."
-        : "जांच दर्ज हो गई है। अब मां से पूछें: क्या बच्चा दूध पी पा रहा है, और क्या कोई सुस्ती या झटके के लक्षण हैं? साथ ही MUAC टेप स्कैन करें।";
-      directiveEn = "Findings recorded. Next, ask the mother: Is the child able to drink or breastfeed, and are there signs of lethargy or convulsions? Also complete the MUAC tape scan.";
-    } else {
-      triageObj = { triage_category: "RED_URGENT", risk_score: 94 };
-      engineStatus = "IMNCI CLASSIFICATION · RED_URGENT";
-      taskTags = ["IMNCI: RED_URGENT", "Risk Score: 94/100", "ABDM FHIR R4 Ready"];
-      scannerAction = {
-        scan_type: "triage",
-        label: "Open Full IMNCI Report & 108 Dispatch",
-        target_url: "terminal.html?mode=triage",
-      };
-      directiveNative = isMl
-        ? "അടിയന്തര മുന്നറിയിപ്പ് (RED URGENT - റിസ്ക് 94/100): കുട്ടിയിൽ ഗുരുതര ലക്ഷണങ്ങൾ സ്ഥിരീകരിച്ചു. ഉടൻ 108 ആംബുലൻസ് വിളിച്ച് ജില്ലാ ആശുപത്രിയിലേക്ക് മാറ്റുക."
-        : "अत्यावश्यक चेतावनी (RED URGENT - जोखिम 94/100): बच्चे में गंभीर खतरे के लक्षण पाए गए हैं। तुरंत 108 एम्बुलेंस बुलाकर जिला अस्पताल रेफर करें।";
-      directiveEn = "CRITICAL ALERT (RED_URGENT, Risk 94/100): Initiate immediate 108 ambulance referral to District Hospital and prevent hypoglycemia during transit.";
-    }
+    const directiveNative = isMl ? protocol.ml_agent : protocol.hi_agent;
+    const directiveEn = protocol.en_agent;
+    const taskTags = protocol.task_tags || [];
+    const scannerAction = protocol.scanner_action || null;
+    const triageObj = protocol.triage || null;
+    const engineStatus =
+      protocol.engine_status || `IMNCI DECISION ENGINE · CYCLE ${cyclePad} / ${TOTAL_CYCLES} ACTIVE`;
 
     const agentEntry = {
       cycle_number: cycle,
       role: "agent",
-      stage_label: `CYCLE ${String(cycle).padStart(2, "0")}: AGENT RESPONSE`,
+      stage_label: `CYCLE ${cyclePad}: AGENT RESPONSE`,
       status_text: "Completed · Guided",
       speaker_prefix: "Ekalavya Agent",
       text_native: directiveNative,
@@ -805,26 +944,107 @@
   function renderQuickSampleChips() {
     const cfg = LANG_CONFIG[state.lang];
     dom.quickSampleChips.innerHTML = "";
-    cfg.quickSamples.forEach((sample, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quick-sample-chip";
-      btn.textContent = sample.label;
-      btn.addEventListener("click", () => {
-        // If currently viewing Agent Response from previous cycle, move Agent Response to sidebar first!
-        if (state.phase === "agent") {
-          transitionFromAgentToNextIntakeCycle();
-        }
-        state.draftTranscript = sample.text;
-        state.draftTranslation = `English Translation: ${sample.en}`;
-        dom.wisprDictationInput.value = sample.text;
-        renderMainStageText();
-      });
-      dom.quickSampleChips.appendChild(btn);
+
+    const activeIdx = Math.min(state.cycleNumber, TOTAL_CYCLES) - 1;
+    const currentSample = cfg.quickSamples[activeIdx] || cfg.quickSamples[cfg.quickSamples.length - 1];
+    const padNum = String(currentSample.cycle).padStart(2, "0");
+
+    // Chip 1: Load current cycle statement into input / main stage
+    const btnLoad = document.createElement("button");
+    btnLoad.type = "button";
+    btnLoad.className = "quick-sample-chip";
+    btnLoad.textContent = `Load Cycle ${padNum}/${TOTAL_CYCLES} Statement (${state.lang === "ml" ? "ML" : "HI"})`;
+    btnLoad.addEventListener("click", () => {
+      if (state.phase === "agent") {
+        transitionFromAgentToNextIntakeCycle();
+      }
+      const nextIdx = Math.min(state.cycleNumber, TOTAL_CYCLES) - 1;
+      const sampleToUse = cfg.quickSamples[nextIdx] || currentSample;
+      state.draftTranscript = sampleToUse.text;
+      state.draftTranslation = `English Translation: ${sampleToUse.en}`;
+      dom.wisprDictationInput.value = sampleToUse.text;
+      renderMainStageText();
     });
+    dom.quickSampleChips.appendChild(btnLoad);
+
+    // Chip 2: One-click Next Cycle (Load + Commit immediately)
+    const btnAuto = document.createElement("button");
+    btnAuto.type = "button";
+    btnAuto.className = "quick-sample-chip";
+    btnAuto.style.borderColor = "rgba(45,212,191,0.4)";
+    btnAuto.style.color = "#2DD4BF";
+    btnAuto.textContent =
+      state.phase === "agent"
+        ? `Next -> Cycle ${String(Math.min(state.cycleNumber + 1, TOTAL_CYCLES)).padStart(2, "0")}/${TOTAL_CYCLES}`
+        : `Submit Cycle ${padNum}/${TOTAL_CYCLES}`;
+    btnAuto.addEventListener("click", () => {
+      if (state.phase === "agent") {
+        transitionFromAgentToNextIntakeCycle();
+      }
+      const nextIdx = Math.min(state.cycleNumber, TOTAL_CYCLES) - 1;
+      const sampleToUse = cfg.quickSamples[nextIdx] || currentSample;
+      state.draftTranscript = sampleToUse.text;
+      state.draftTranslation = `English Translation: ${sampleToUse.en}`;
+      dom.wisprDictationInput.value = sampleToUse.text;
+      commitCurrentTranscript();
+    });
+    dom.quickSampleChips.appendChild(btnAuto);
+
+    // Chip 3: Complete all remaining cycles & jump straight to Cycle 15 Scanner Directive
+    if (state.cycleNumber < TOTAL_CYCLES) {
+      const btnFast15 = document.createElement("button");
+      btnFast15.type = "button";
+      btnFast15.className = "quick-sample-chip";
+      btnFast15.textContent = "Complete 15-Cycle Intake -> Scan Directive";
+      btnFast15.addEventListener("click", () => {
+        stopSpeechRecognition();
+        stopAgentAudio();
+        if (state.pendingAgentEntry) {
+          state.sidebarEntries.push(state.pendingAgentEntry);
+          state.pendingAgentEntry = null;
+        }
+        const isMl = state.lang === "ml";
+        for (let c = state.cycleNumber; c < TOTAL_CYCLES; c++) {
+          const p = CLINICAL_CYCLES[c - 1];
+          const cp = String(c).padStart(2, "0");
+          state.sidebarEntries.push({
+            cycle_number: c,
+            role: "practitioner",
+            stage_label: `CYCLE ${cp}: PHYSICIAN STATEMENT`,
+            status_text: "Detected · Logged",
+            speaker_prefix: "Physician / Nurse",
+            text_native: isMl ? p.ml_doc : p.hi_doc,
+            text_en: p.en_doc,
+            clinical_tags: p.tags,
+            language: state.lang,
+          });
+          state.sidebarEntries.push({
+            cycle_number: c,
+            role: "agent",
+            stage_label: `CYCLE ${cp}: AGENT RESPONSE`,
+            status_text: "Completed · Guided",
+            speaker_prefix: "Ekalavya Agent",
+            text_native: isMl ? p.ml_agent : p.hi_agent,
+            text_en: p.en_agent,
+            task_tags: p.task_tags,
+            scanner_action: p.scanner_action,
+            language: state.lang,
+          });
+        }
+        state.cycleNumber = TOTAL_CYCLES;
+        state.phase = "intake";
+        const lastSample = cfg.quickSamples[TOTAL_CYCLES - 1];
+        state.draftTranscript = lastSample.text;
+        state.draftTranslation = `English Translation: ${lastSample.en}`;
+        dom.wisprDictationInput.value = lastSample.text;
+        commitCurrentTranscript();
+      });
+      dom.quickSampleChips.appendChild(btnFast15);
+    }
   }
 
   function renderMainStageText() {
+    const padCycle = String(Math.min(state.cycleNumber, TOTAL_CYCLES)).padStart(2, "0");
     if (state.phase === "intake") {
       const hasSpeech = Boolean(state.draftTranscript.trim());
       if (hasSpeech) {
@@ -840,7 +1060,7 @@
             ? "മൈക്കിൽ സംസാരിച്ചു തുടങ്ങുക (Waiting for Practitioner Voice Intake...)"
             : "माइक में बोलना शुरू करें (Waiting for Practitioner Voice Intake...)";
         dom.englishClinicalSubtext.textContent =
-          `Cycle 0${state.cycleNumber}: Speak patient symptoms in ${state.lang === "ml" ? "Malayalam" : "Hindi"} or select a clinical simulation below.`;
+          `Cycle ${padCycle} of ${TOTAL_CYCLES}: Speak patient symptoms in ${state.lang === "ml" ? "Malayalam" : "Hindi"} or select a clinical prompt below.`;
       }
       dom.asrTelemetryCaption.innerHTML =
         `&lt;300MS WISPR FLOW INDIC ASR &bull; CONFIDENCE: ${state.confidence.toFixed(1)}%`;
@@ -860,11 +1080,11 @@
     if (state.sidebarEntries.length === 0) {
       container.innerHTML = `
         <div class="history-cycle-item is-queued">
-          <div class="cycle-item-title">CYCLE 01: PHYSICIAN STATEMENT</div>
+          <div class="cycle-item-title">CYCLE 01 / 15: PHYSICIAN STATEMENT</div>
           <div class="cycle-item-status">Awaiting practitioner voice intake...</div>
         </div>
         <div class="history-cycle-item is-queued">
-          <div class="cycle-item-title">CYCLE 01: AGENT RESPONSE</div>
+          <div class="cycle-item-title">CYCLE 01 / 15: AGENT RESPONSE</div>
           <div class="cycle-item-status">Queued &middot; Will log after Cycle 01 response</div>
         </div>
       `;
@@ -892,11 +1112,12 @@
 
       // If Agent is currently speaking in Main Space, show that Cycle N Agent Response will move here next
       if (state.phase === "agent" && state.pendingAgentEntry) {
+        const nextPad = String(Math.min(state.cycleNumber + 1, TOTAL_CYCLES)).padStart(2, "0");
         const activeDiv = document.createElement("div");
         activeDiv.className = "history-cycle-item is-queued";
         activeDiv.innerHTML = `
           <div class="cycle-item-title">${escapeHtml(state.pendingAgentEntry.stage_label)}</div>
-          <div class="cycle-item-status active-speaking">Active in Main Stage &middot; Moves here on Cycle 0${state.cycleNumber + 1} intake</div>
+          <div class="cycle-item-status active-speaking">Active in Main Stage &middot; ${state.cycleNumber >= TOTAL_CYCLES ? "Final Cycle Ready" : `Moves here on Cycle ${nextPad} intake`}</div>
         `;
         container.appendChild(activeDiv);
       }
@@ -918,7 +1139,7 @@
 
   function updateUI() {
     const isIntake = state.phase === "intake";
-    const stepDisplay = Math.min(state.cycleNumber, 3);
+    const stepDisplay = String(Math.min(state.cycleNumber, TOTAL_CYCLES)).padStart(2, "0");
 
     // Language active pills
     dom.langBtnMl.classList.toggle("active", state.lang === "ml");
@@ -940,7 +1161,7 @@
     // Sub-header Telemetry Strip
     const povText = isIntake ? "USER INTAKE POV" : "EKALAVYA AGENT DIRECTIVE";
     dom.cycleTelemetryText.innerHTML =
-      `CYCLE 0${stepDisplay} / 03 &bull; ${povText} &bull; OFFLINE EDGE MODE &bull; 100% SYNCED`;
+      `CYCLE ${stepDisplay} / ${TOTAL_CYCLES} &bull; ${povText} &bull; OFFLINE EDGE MODE &bull; 100% SYNCED`;
 
     // Main Stage Header & Orb Center Icon
     if (isIntake) {
@@ -960,7 +1181,7 @@
     // Contextual Scanner Directive Bar (Smooth-scrolls to Section 02 on same page)
     if (!isIntake && state.currentScannerAction) {
       dom.scannerDirectiveBar.classList.add("visible");
-      dom.scannerDirectiveLabel.textContent = "CDSCO-CERTIFIED SCANNER DIRECTIVE";
+      dom.scannerDirectiveLabel.textContent = "CDSCO-CERTIFIED SCANNER & VITALS DIRECTIVE";
       dom.scannerLaunchLink.textContent = `${state.currentScannerAction.label} ↓`;
       dom.scannerLaunchLink.href = "#section-02-scanner";
       dom.scannerLaunchLink.onclick = () => {
@@ -986,12 +1207,14 @@
       dom.btnCenterPrimaryLabel.textContent = "Commit Transcript";
       dom.btnRightControlLabel.textContent = "Retry Loop";
     } else {
+      const nextPad = String(Math.min(state.cycleNumber + 1, TOTAL_CYCLES)).padStart(2, "0");
       dom.btnLeftControlLabel.textContent = state.isPaused ? "Resume Response" : "Pause Response";
       dom.btnCenterPrimaryLabel.textContent =
-        state.cycleNumber >= 3 ? "Finish & Archive Cycle 03" : `Start Cycle 0${state.cycleNumber + 1} Intake`;
+        state.cycleNumber >= TOTAL_CYCLES ? "Archive Cycle 15 & Scroll to Scanners" : `Start Cycle ${nextPad} Intake`;
       dom.btnRightControlLabel.textContent = "Re-read";
     }
 
+    renderQuickSampleChips();
     renderMainStageText();
     renderHistorySidebar();
   }
@@ -1075,6 +1298,15 @@
   dom.btnCenterPrimary.addEventListener("click", () => {
     if (state.phase === "intake") {
       commitCurrentTranscript();
+    } else if (state.cycleNumber >= TOTAL_CYCLES) {
+      stopAgentAudio();
+      if (state.pendingAgentEntry) {
+        state.sidebarEntries.push(state.pendingAgentEntry);
+        state.pendingAgentEntry = null;
+      }
+      updateUI();
+      const sec02 = document.getElementById("section-02-scanner");
+      if (sec02) sec02.scrollIntoView({ behavior: "smooth" });
     } else {
       transitionFromAgentToNextIntakeCycle();
     }
